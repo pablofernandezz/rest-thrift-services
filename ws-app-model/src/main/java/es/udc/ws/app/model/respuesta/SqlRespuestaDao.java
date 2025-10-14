@@ -1,0 +1,15 @@
+package es.udc.ws.app.model.respuesta;
+
+import es.udc.ws.util.exceptions.InstanceNotFoundException;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.util.List;
+
+public interface SqlRespuestaDao {
+    Respuesta create(Connection connection, Respuesta respuesta);
+    Respuesta find(Connection connection, int idRespuesta) throws InstanceNotFoundException;
+    List<Respuesta> findByEncuesta(Connection connection, int idEncuesta, boolean soloPositivas);
+    boolean haRespondido(Connection connection, int idEncuesta, String emailEmpleado);
+    void update(Connection connection, Respuesta respuesta) throws InstanceNotFoundException;
+    void remove(Connection connection, int idRespuesta) throws InstanceNotFoundException;
+}
