@@ -10,8 +10,7 @@ public class Encuesta {
     private LocalDateTime fechaCreacion;
     private LocalDateTime fechaFinalizacion;
     private boolean cancelado;
-    private int respPositiva;
-    private int respNegativa;
+    private boolean positiva;
 
     public Encuesta(String pregunta, LocalDateTime fechaFinalizacion) {
         this.pregunta = pregunta;
@@ -20,11 +19,12 @@ public class Encuesta {
         this.cancelado = false;
     }
 
-    public Encuesta(Long encuestaId, String pregunta, LocalDateTime fechaCreacion, LocalDateTime fechaFinalizacion, boolean cancelado, int respPositiva, int respNegativa) {
+    public Encuesta(Long encuestaId, String pregunta, LocalDateTime fechaCreacion, LocalDateTime fechaFinalizacion, boolean cancelado, boolean positiva) {
         this(pregunta, fechaFinalizacion);
         this.encuestaId = encuestaId;
         this.fechaCreacion = fechaCreacion;
         this.cancelado = cancelado;
+        this.positiva = positiva;
     }
 
     //Getters-Setters
@@ -68,29 +68,22 @@ public class Encuesta {
         this.cancelado = cancelado;
     }
 
-    public int getRespPositiva() {
-        return respPositiva;
+    public boolean isPositiva() {
+        return positiva;
     }
 
-    public void setRespPositiva(int respPositiva) {
-        this.respPositiva = respPositiva;
+    public void setPositiva(boolean positiva) {
+        this.positiva = positiva;
     }
 
-    public int getRespNegativa() {
-        return respNegativa;
-    }
-
-    public void setRespNegativa(int respNegativa) {
-        this.respNegativa = respNegativa;
-    }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Encuesta encuesta = (Encuesta) o;
-        return cancelado == encuesta.cancelado && respPositiva == encuesta.respPositiva &&
-                respNegativa == encuesta.respNegativa && Objects.equals(encuestaId, encuesta.encuestaId) &&
+        return cancelado == encuesta.cancelado && positiva == encuesta.positiva &&
+                Objects.equals(encuestaId, encuesta.encuestaId) &&
                 Objects.equals(pregunta, encuesta.pregunta) &&
                 Objects.equals(fechaCreacion, encuesta.fechaCreacion) &&
                 Objects.equals(fechaFinalizacion, encuesta.fechaFinalizacion);
@@ -98,6 +91,6 @@ public class Encuesta {
 
     @Override
     public int hashCode() {
-        return Objects.hash(encuestaId, pregunta, fechaCreacion, fechaFinalizacion, cancelado, respPositiva, respNegativa);
+        return Objects.hash(encuestaId, pregunta, fechaCreacion, fechaFinalizacion, cancelado, positiva);
     }
 }
