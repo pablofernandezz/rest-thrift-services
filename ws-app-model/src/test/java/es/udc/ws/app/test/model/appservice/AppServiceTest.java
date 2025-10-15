@@ -1,14 +1,14 @@
-package es.udc.ws.app.test;
+package es.udc.ws.app.test.model.appservice;
 
 import es.udc.ws.app.model.appservice.AppService;
-import es.udc.ws.app.model.appservice.impl.AppServiceImpl;
+import es.udc.ws.app.model.appservice.AppServiceImpl;
 import es.udc.ws.app.model.appservice.exceptions.FechaFinInvalidaException;
 import es.udc.ws.app.model.encuesta.Encuesta;
 import es.udc.ws.app.model.respuesta.Respuesta;
-import es.udc.ws.app.model.encuesta.dao.SqlEncuestaDao;
-import es.udc.ws.app.model.encuesta.dao.SqlEncuestaDaoFactory;
-import es.udc.ws.app.model.respuesta.dao.SqlRespuestaDao;
-import es.udc.ws.app.model.respuesta.dao.SqlRespuestaDaoFactory;
+import es.udc.ws.app.model.encuesta.SqlEncuestaDao;
+import es.udc.ws.app.model.encuesta.SqlEncuestaDaoFactory;
+import es.udc.ws.app.model.respuesta.SqlRespuestaDao;
+import es.udc.ws.app.model.respuesta.SqlRespuestaDaoFactory;
 
 import es.udc.ws.util.exceptions.InputValidationException;
 import es.udc.ws.util.exceptions.InstanceNotFoundException;
