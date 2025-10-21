@@ -1,8 +1,10 @@
 package es.udc.ws.app.model.appservice.exceptions;
 
+import java.time.LocalDateTime;
+
 public class FechaDeRespuestaExpiradaException extends ModelException{
     private final Long encuestaId;
-    private final Long fechaFin;
+    private final LocalDateTime fechaFin;
 
     public FechaDeRespuestaExpiradaException(Long encuestaId, LocalDateTime fechaFin) {
         super("Encuesta con id=\"" + encuestaId + "\" expiró en la fecha \"" + fechaFin + "\" y no se puede responder.");

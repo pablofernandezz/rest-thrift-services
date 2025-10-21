@@ -34,7 +34,7 @@ public class AppServiceTest {
     private final static LocalDateTime FUTURE_DATE = LocalDateTime.now().plusDays(5).withNano(0);
     private final static LocalDateTime PAST_DATE = LocalDateTime.now().minusDays(1).withNano(0);
     private final static Long NON_EXISTENT_ENCUESTA_ID = -1L;
-    
+
     private static SqlEncuestaDao encuestaDao = null;
     private static SqlRespuestaDao respuestaDao = null;
     private static AppService appService = null;
@@ -45,14 +45,14 @@ public class AppServiceTest {
         }
         return appService;
     }
-    
-    private final static String APP_DATA_SOURCE = "appDataSource"; 
+
+    private final static String APP_DATA_SOURCE = "appDataSource";
 
     @BeforeAll
     public static void init() {
         DataSource dataSource = new SimpleDataSource();
         DataSourceLocator.addDataSource(APP_DATA_SOURCE, dataSource);
-        
+
         appService = getAppService();
         encuestaDao = SqlEncuestaDaoFactory.getDao();
         respuestaDao = SqlRespuestaDaoFactory.getDao();
@@ -62,7 +62,7 @@ public class AppServiceTest {
     public void tearDown() throws SQLException {
         Connection connection = DataSourceLocator.getDataSource(APP_DATA_SOURCE).getConnection();
         Statement statement = connection.createStatement();
-        
+
         try {
             statement.executeUpdate("TRUNCATE TABLE Respuesta");
             statement.executeUpdate("TRUNCATE TABLE Encuesta");
@@ -71,11 +71,11 @@ public class AppServiceTest {
             connection.close();
         }
     }
-        
+
     private Encuesta getValidEncuesta() {
         return new Encuesta(DUMMY_PREGUNTA, LocalDateTime.now().plusDays(10).withNano(0));
     }
-    
+
     private Encuesta createEncuesta(Encuesta encuesta) {
         Encuesta addedEncuesta = null;
         try {
@@ -85,18 +85,18 @@ public class AppServiceTest {
         }
         return addedEncuesta;
     }
-    
+
     private void checkEncuesta(Encuesta expected, Encuesta actual) {
         assertEquals(expected.getEncuestaId(), actual.getEncuestaId());
         assertEquals(expected.getPregunta(), actual.getPregunta());
         assertEquals(expected.getFechaFinalizacion(), actual.getFechaFinalizacion());
         assertEquals(expected.isCancelado(), actual.isCancelado());
-        
+
         assertEquals(0, actual.getRespuestasPositivas());
         assertEquals(0, actual.getRespuestasNegativas());
 
-        assertTrue(actual.getFechaCreacion().isAfter(LocalDateTime.now().minusSeconds(2)));
-        assertTrue(actual.getFechaCreacion().isBefore(LocalDateTime.now().plusSeconds(1)));
+        assertTrue(actual.getfechaCreacion().isAfter(LocalDateTime.now().minusSeconds(2)));
+        assertTrue(actual.getfechaCreacion().isBefore(LocalDateTime.now().plusSeconds(1)));
     }
 
     @Test
@@ -117,3 +117,4 @@ public class AppServiceTest {
             fail("Excepción no esperada al crear/encontrar: " + e.getMessage());
         }
     }
+}
