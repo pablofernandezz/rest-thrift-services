@@ -1,18 +1,20 @@
 package es.udc.ws.app.model.respuesta;
 
+import es.udc.ws.util.configuration.ConfigurationParametersManager;
+
 public class SqlRespuestaDaoFactory {
     private final static String CLASS_NAME_PARAMETER="SqlRespuestaDaoFactory.className";
-    static SqlRespuestaDao dao = null;
+    private static SqlRespuestaDao dao = null;
 
     private SqlRespuestaDaoFactory() {}
 
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings("rawtypes")
     private static SqlRespuestaDao getInstance(){
         try{
-            String daoClassName= "es.udc.ws.app.model.respuesta.Jdbc3CcSqlRespuestaDao"; // Implementación por defecto
-            Class<SqlRespuestaDao> daoClass = (Class<SqlRespuestaDao>) Class.forName(daoClassName);
-            return daoClass.getDeclaredConstructor().newInstance();
-        }catch (Exception e){
+            String daoClassName = ConfigurationParametersManager.getParameter(CLASS_NAME_PARAMETER);
+            Class daoClass = Class.forName(daoClassName);
+            return (SqlRespuestaDao) daoClass.getDeclaredConstructor().newInstance();
+        } catch (Exception e){
             throw new RuntimeException(e);
         }
     }

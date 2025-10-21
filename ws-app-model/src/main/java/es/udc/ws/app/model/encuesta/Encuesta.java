@@ -15,7 +15,7 @@ public class Encuesta {
 
     public Encuesta(String pregunta, LocalDateTime fechaFinalizacion) {
         this.pregunta = pregunta;
-        this.fechaFinalizacion = fechaFinalizacion;
+        this.fechaFinalizacion = (fechaFinalizacion != null) ? fechaFinalizacion.withNano(0) : null;
         this.fechaCreacion = LocalDateTime.now().withNano(0);
         this.cancelado = false;
         this.respPositivas = 0;
@@ -25,7 +25,7 @@ public class Encuesta {
     public Encuesta(Long encuestaId, String pregunta, LocalDateTime fechaCreacion, LocalDateTime fechaFinalizacion, boolean cancelado, int respPositivas, int respNegativas) {
         this(pregunta, fechaFinalizacion);
         this.encuestaId = encuestaId;
-        this.fechaCreacion = fechaCreacion;
+        this.fechaCreacion = (fechaCreacion != null) ? fechaCreacion.withNano(0) : null;
         this.cancelado = cancelado;
         this.respPositivas = respPositivas;
         this.respNegativas = respNegativas;   }
@@ -47,7 +47,7 @@ public class Encuesta {
         this.pregunta = pregunta;
     }
 
-    public LocalDateTime getfechaCreacion() {
+    public LocalDateTime getFechaCreacion() {
         return fechaCreacion;
     }
 

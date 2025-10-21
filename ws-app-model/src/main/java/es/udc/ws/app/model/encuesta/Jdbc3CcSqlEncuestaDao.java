@@ -18,8 +18,8 @@ public class Jdbc3CcSqlEncuestaDao implements SqlEncuestaDao {
             //fill preparedStatement
             int i=1;
             preparedStatement.setString(i++, encuesta.getPregunta());
-            preparedStatement.setString(i++, String.valueOf(Timestamp.valueOf(encuesta.getfechaCreacion())));
-            preparedStatement.setString(i++, String.valueOf(Timestamp.valueOf(encuesta.getFechaFinalizacion())));
+            preparedStatement.setTimestamp(i++, Timestamp.valueOf(encuesta.getFechaCreacion()));
+            preparedStatement.setTimestamp(i++, Timestamp.valueOf(encuesta.getFechaFinalizacion()));
             preparedStatement.setBoolean(i++, encuesta.isCancelado());
 
             //execute query
@@ -33,7 +33,7 @@ public class Jdbc3CcSqlEncuestaDao implements SqlEncuestaDao {
             long idEncuesta = resultSet.getLong(1);
 
             //return encuesta
-            return new Encuesta(idEncuesta, encuesta.getPregunta(),encuesta.getfechaCreacion(), encuesta.getFechaFinalizacion(),
+            return new Encuesta(idEncuesta, encuesta.getPregunta(),encuesta.getFechaCreacion(), encuesta.getFechaFinalizacion(),
                     encuesta.isCancelado(), encuesta.getRespuestasPositivas(), encuesta.getRespuestasNegativas());
 
         }catch (SQLException e){

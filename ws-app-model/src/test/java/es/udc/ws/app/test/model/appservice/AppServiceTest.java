@@ -2,20 +2,18 @@ package es.udc.ws.app.test.model.appservice;
 
 import es.udc.ws.app.model.appservice.AppService;
 import es.udc.ws.app.model.appservice.AppServiceImpl;
-import es.udc.ws.app.model.appservice.exceptions.FechaFinInvalidaException;
 import es.udc.ws.app.model.encuesta.Encuesta;
-import es.udc.ws.app.model.respuesta.Respuesta;
 import es.udc.ws.app.model.encuesta.SqlEncuestaDao;
 import es.udc.ws.app.model.encuesta.SqlEncuestaDaoFactory;
 import es.udc.ws.app.model.respuesta.SqlRespuestaDao;
 import es.udc.ws.app.model.respuesta.SqlRespuestaDaoFactory;
+import static es.udc.ws.app.model.util.ModelConstants.APP_DATA_SOURCE;
 
 import es.udc.ws.util.exceptions.InputValidationException;
 import es.udc.ws.util.exceptions.InstanceNotFoundException;
 import es.udc.ws.util.sql.DataSourceLocator;
 import es.udc.ws.util.sql.SimpleDataSource;
 
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.AfterEach;
@@ -95,8 +93,8 @@ public class AppServiceTest {
         assertEquals(0, actual.getRespuestasPositivas());
         assertEquals(0, actual.getRespuestasNegativas());
 
-        assertTrue(actual.getfechaCreacion().isAfter(LocalDateTime.now().minusSeconds(2)));
-        assertTrue(actual.getfechaCreacion().isBefore(LocalDateTime.now().plusSeconds(1)));
+        assertTrue(actual.getFechaCreacion().isAfter(LocalDateTime.now().minusSeconds(2)));
+        assertTrue(actual.getFechaCreacion().isBefore(LocalDateTime.now().plusSeconds(1)));
     }
 
     @Test

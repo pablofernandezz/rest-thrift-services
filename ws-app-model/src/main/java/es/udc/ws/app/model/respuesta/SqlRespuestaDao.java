@@ -7,9 +7,9 @@ import java.util.List;
 
 public interface SqlRespuestaDao {
     Respuesta create(Connection connection, Respuesta respuesta);
-    Respuesta find(Connection connection, int idRespuesta) throws InstanceNotFoundException;
-    List<Respuesta> findByEncuesta(Connection connection, int idEncuesta, boolean soloPositivas);
-    boolean haRespondido(Connection connection, int idEncuesta, String emailEmpleado);
+    Respuesta find(Connection connection, long idRespuesta) throws InstanceNotFoundException;
+    List<Respuesta> findByEncuesta(Connection connection, long idEncuesta, boolean soloPositivas);
+    boolean haRespondido(Connection connection, long idEncuesta, String emailEmpleado);
     void update(Connection connection, Respuesta respuesta) throws InstanceNotFoundException;
-    void remove(Connection connection, int idRespuesta) throws InstanceNotFoundException;
+    void remove(Connection connection, long idRespuesta) throws InstanceNotFoundException;
 }

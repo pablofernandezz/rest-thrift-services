@@ -5,6 +5,8 @@ import es.udc.ws.app.model.encuesta.Encuesta;
 import es.udc.ws.app.model.encuesta.SqlEncuestaDao;
 import es.udc.ws.app.model.encuesta.SqlEncuestaDaoFactory;
 import es.udc.ws.app.model.respuesta.Respuesta;
+import es.udc.ws.app.model.respuesta.SqlRespuestaDao;
+import es.udc.ws.app.model.respuesta.SqlRespuestaDaoFactory;
 import es.udc.ws.util.exceptions.InputValidationException;
 import es.udc.ws.util.exceptions.InstanceNotFoundException;
 import es.udc.ws.util.sql.DataSourceLocator;
@@ -18,13 +20,14 @@ import java.util.List;
 import static es.udc.ws.app.model.util.ModelConstants.APP_DATA_SOURCE;
 
 public class AppServiceImpl implements AppService {
-
     private final DataSource dataSource;
     private final SqlEncuestaDao encuestaDao;
+    private final SqlRespuestaDao respuestaDao;
 
     public AppServiceImpl() {
         dataSource = DataSourceLocator.getDataSource(APP_DATA_SOURCE);
         encuestaDao = SqlEncuestaDaoFactory.getDao();
+        respuestaDao = SqlRespuestaDaoFactory.getDao();
     }
 
     @Override

@@ -9,16 +9,16 @@ public class Respuesta {
     private boolean positiva;
     private LocalDateTime fechaRespuesta;
 
-    public Respuesta(int idEncuesta, String emailEmpleado, boolean positiva) {
+    public Respuesta(long idEncuesta, String emailEmpleado, boolean positiva) {
         this.idEncuesta = idEncuesta;
         this.emailEmpleado = emailEmpleado;
         this.positiva = positiva;
     }
 
-    public Respuesta(int idEncuesta,int idRespuesta, String emailEmpleado, boolean positiva, LocalDateTime fechaRespuesta) {
+    public Respuesta(long idEncuesta,int idRespuesta, String emailEmpleado, boolean positiva, LocalDateTime fechaRespuesta) {
         this(idEncuesta, emailEmpleado, positiva);
         this.idRespuesta = idRespuesta;
-        this.fechaRespuesta = fechaRespuesta;
+        this.fechaRespuesta = (fechaRespuesta != null) ? fechaRespuesta.withNano(0) : null;
     }
 
     public long getIdRespuesta() {return idRespuesta;}
