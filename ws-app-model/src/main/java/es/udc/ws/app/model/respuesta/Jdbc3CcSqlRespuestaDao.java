@@ -4,6 +4,7 @@ import es.udc.ws.util.exceptions.InstanceNotFoundException;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.List;
@@ -42,7 +43,7 @@ public class Jdbc3CcSqlRespuestaDao implements SqlRespuestaDao {
     }
 
     @Override
-    public boolean haRespondido(Connection connection, long idEncuesta, String emailEmpleado) {
+    public Long haRespondido(Connection connection, long idEncuesta, String emailEmpleado) {
         throw new UnsupportedOperationException("Método no implementado todavía");
     }
 
