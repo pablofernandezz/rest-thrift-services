@@ -46,7 +46,38 @@ public class Jdbc3CcSqlEncuestaDao implements SqlEncuestaDao {
 
     @Override
     public Encuesta find(Connection connection, Long idEncuesta) throws InstanceNotFoundException {
-        throw new UnsupportedOperationException("Not implemented yet.");
+
+        String queryString = "SELECT pregunta, fechaCreacion, fechaFinalizacion, " +
+                             "cancelado, respPositivas, respNegativas " +
+                             "FROM Encuesta WHERE encuestaId = ?";
+
+        try (PreparedStatement preparedStatement = connection.prepareStatement(queryString)) {
+
+            preparedStatement.setLong(1, idEncuesta);
+
+            ResultSet resultSet = preparedStatement.executeQuery();
+
+            if (!resultSet.next()) {
+                throw new InstanceNotFoundException(idEncuesta, Encuesta.class.getName());
+            }
+
+            int i = 1;
+            String pregunta = resultSet.getString(i++);
+            Timestamp fechaCreacionTS = resultSet.getTimestamp(i++);
+            Timestamp fechaFinalizacionTS = resultSet.getTimestamp(i++);
+            boolean cancelado = resultSet.getBoolean(i++);
+            int respPositivas = resultSet.getInt(i++);
+            int respNegativas = resultSet.getInt(i++);
+
+            LocalDateTime fechaCreacion = fechaCreacionTS.toLocalDateTime();
+            LocalDateTime fechaFinalizacion = fechaFinalizacionTS.toLocalDateTime();
+
+            return new Encuesta(idEncuesta, pregunta, fechaCreacion, fechaFinalizacion,
+                    cancelado, respPositivas, respNegativas);
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
