@@ -80,8 +80,12 @@ public class AppServiceImpl implements AppService {
     }
 
     @Override
-    public Encuesta findEncuesta(Long encuestaId) {
-        throw new UnsupportedOperationException();
+    public Encuesta findEncuesta(Long encuestaId) throws InstanceNotFoundException{
+        try(Connection connection= dataSource.getConnection()){
+            return encuestaDao.find(connection, encuestaId);
+        }catch (SQLException e){
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
