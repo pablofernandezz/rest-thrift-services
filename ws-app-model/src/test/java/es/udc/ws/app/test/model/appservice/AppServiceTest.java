@@ -185,4 +185,29 @@ public class AppServiceTest {
         });
     }
 
+    //FUNC-3
+
+    @Test
+    public void testFindEncuestaPorId_Encontrada() throws InstanceNotFoundException {
+        Encuesta encuesta = getValidEncuesta("Pregunta find ID");
+        Encuesta createdEncuesta = null;
+        try {
+            createdEncuesta = createEncuesta(encuesta);
+            Encuesta foundEncuesta = appService.findEncuesta(createdEncuesta.getEncuestaId());
+            assertEquals(createdEncuesta, foundEncuesta);
+            assertEquals(encuesta.getPregunta(), foundEncuesta.getPregunta());
+        } finally {
+            if (createdEncuesta != null) {
+                removeEncuesta(createdEncuesta.getEncuestaId());
+            }
+        }
+    }
+
+    @Test
+    public void testFindEncuestaPorId_NoEncontrada() {
+        assertThrows(InstanceNotFoundException.class, () -> {
+            appService.findEncuesta(NON_EXISTENT_ENCUESTA_ID);
+        });
+    }
+
 }
