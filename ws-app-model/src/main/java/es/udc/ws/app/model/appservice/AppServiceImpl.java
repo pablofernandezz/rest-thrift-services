@@ -30,8 +30,20 @@ public class AppServiceImpl implements AppService {
         respuestaDao = SqlRespuestaDaoFactory.getDao();
     }
 
+    //metodo de validacion privado (F1)
+    private void validateEncuesta(Encuesta encuesta) throws InputValidationException {
+        if (encuesta.getPregunta()== null||encuesta.getPregunta().isBlank()){
+            throw new InputValidationException("La pregunta no puede ser nula o estar vacía");
+        }
+        if (encuesta.getFechaFinalizacion() == null){
+            throw new InputValidationException("La fecha de finalización no puede ser nula");
+        }
+    }
+
     @Override
     public Encuesta createEncuesta(Encuesta encuesta) throws InputValidationException, FechaFinInvalidaException {
+
+        validateEncuesta(encuesta);     //llamamos al metodo de validacion
 
         if (encuesta.getFechaFinalizacion().isBefore(LocalDateTime.now())) {
             throw new FechaFinInvalidaException(encuesta.getFechaFinalizacion());
