@@ -2,6 +2,8 @@ package es.udc.ws.app.model.respuesta;
 
 import es.udc.ws.util.exceptions.InstanceNotFoundException;
 
+import java.time.LocalDateTime;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -34,7 +36,32 @@ public class Jdbc3CcSqlRespuestaDao implements SqlRespuestaDao {
 
     @Override
     public Respuesta find(Connection connection, long idRespuesta) throws InstanceNotFoundException {
-        throw new UnsupportedOperationException("Método no implementado todavía");
+
+        String queryString = "SELECT idEncuesta, emailEmpleado, positiva, fechaRespuesta "
+                           + "FROM Respuesta WHERE idRespuesta = ?";
+
+        try (PreparedStatement preparedStatement = connection.prepareStatement(queryString)) {
+
+            preparedStatement.setLong(1, idRespuesta);
+
+            ResultSet resultSet = preparedStatement.executeQuery();
+
+            if (!resultSet.next()) {
+                throw new InstanceNotFoundException(idRespuesta, Respuesta.class.getName());
+            }
+
+            int i = 1;
+            long idEncuesta = resultSet.getLong(i++);
+            String emailEmpleado = resultSet.getString(i++);
+            boolean positiva = resultSet.getBoolean(i++);
+            Timestamp fechaRespuestaTS = resultSet.getTimestamp(i++);
+            LocalDateTime fechaRespuesta = fechaRespuestaTS.toLocalDateTime();
+
+            return new Respuesta(idEncuesta, (int) idRespuesta, emailEmpleado, positiva, fechaRespuesta);
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
@@ -44,14 +71,55 @@ public class Jdbc3CcSqlRespuestaDao implements SqlRespuestaDao {
 
     @Override
     public Long haRespondido(Connection connection, long idEncuesta, String emailEmpleado) {
-        throw new UnsupportedOperationException("Método no implementado todavía");
+
+        String queryString = "SELECT idRespuesta FROM Respuesta "
+                           + "WHERE idEncuesta = ? AND emailEmpleado = ?";
+
+        try (PreparedStatement preparedStatement = connection.prepareStatement(queryString)) {
+
+            int i = 1;
+            preparedStatement.setLong(i++, idEncuesta);
+            preparedStatement.setString(i++, emailEmpleado);
+
+            ResultSet resultSet = preparedStatement.executeQuery();
+
+            if (resultSet.next()) {
+                return resultSet.getLong(1);
+            }
+
+            return null;
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
     public void update(Connection connection, Respuesta respuesta) throws InstanceNotFoundException {
-        throw new UnsupportedOperationException("Método no implementado todavía");
-    }
 
+        String queryString = "UPDATE Respuesta "
+                           + "SET idEncuesta = ?, emailEmpleado = ?, positiva = ?, fechaRespuesta = ? "
+                           + "WHERE idRespuesta = ?";
+
+        try (PreparedStatement preparedStatement = connection.prepareStatement(queryString)) {
+
+            int i = 1;
+            preparedStatement.setLong(i++, respuesta.getIdEncuesta());
+            preparedStatement.setString(i++, respuesta.getEmailEmpleado());
+            preparedStatement.setBoolean(i++, respuesta.isPositiva());
+            preparedStatement.setTimestamp(i++, Timestamp.valueOf(respuesta.getFechaRespuesta()));
+            preparedStatement.setLong(i++, respuesta.getIdRespuesta());
+
+            int updatedRows = preparedStatement.executeUpdate();
+
+            if (updatedRows == 0) {
+                throw new InstanceNotFoundException(respuesta.getIdRespuesta(),
+                        Respuesta.class.getName());
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
     @Override
     public void remove(Connection connection, long idRespuesta) throws InstanceNotFoundException {
         throw new UnsupportedOperationException("Método no implementado todavía");
