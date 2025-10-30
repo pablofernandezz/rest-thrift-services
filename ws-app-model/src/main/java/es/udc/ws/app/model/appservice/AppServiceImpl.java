@@ -76,7 +76,12 @@ public class AppServiceImpl implements AppService {
 
     @Override
     public java.util.List<Encuesta> findEncuestas(String palabraClave, boolean soloFuturas) {
-        throw new UnsupportedOperationException();
+        
+        try (Connection connection = dataSource.getConnection()) {
+            return encuestaDao.findByKeywords(connection, palabraClave, soloFuturas);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
