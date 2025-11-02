@@ -2,6 +2,8 @@ package es.udc.ws.app.test.model.appservice;
 
 import es.udc.ws.app.model.appservice.AppService;
 import es.udc.ws.app.model.appservice.AppServiceFactory;
+import es.udc.ws.app.model.appservice.exceptions.EncuestaCanceladaException;
+import es.udc.ws.app.model.appservice.exceptions.FechaDeRespuestaExpiradaException;
 import es.udc.ws.app.model.appservice.exceptions.*;
 import es.udc.ws.app.model.encuesta.Encuesta;
 import es.udc.ws.app.model.encuesta.SqlEncuestaDao;
@@ -21,7 +23,6 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import static es.udc.ws.app.model.util.ModelConstants.APP_DATA_SOURCE;
@@ -36,7 +37,6 @@ public class AppServiceTest {
     private final long NON_EXISTENT_ENCUESTA_ID = -1;
     private final String USER_EMAIL_1 = "user1@test.com";
     private final String USER_EMAIL_2 = "user2@test.com";
-    private final String USER_EMAIL_3 = "user3@test.com";
 
     @BeforeAll
     public static void init() {
@@ -210,4 +210,173 @@ public class AppServiceTest {
         });
     }
 
+    @Test
+    public void testFindEncuestasKeywordsVacia() throws InputValidationException {
+        List<Encuesta> encuestas = new ArrayList<>();
+        Encuesta e1 = null;
+        Encuesta e2 = null;
+
+        try {
+            e1 = createEncuesta(getValidEncuesta("Pregunta A"));
+            encuestas.add(e1);
+            try { Thread.sleep(10); } catch (InterruptedException ex) {}
+            e2 = createEncuesta(getValidEncuesta("Pregunta B"));
+            encuestas.add(e2);
+
+            // Al buscar con cadena vacía, deben salir todas
+            List<Encuesta> found = appService.findEncuestas("", false);
+            assertEquals(2, found.size());
+            assertEquals(e2, found.get(0));
+            assertEquals(e1, found.get(1));
+
+        } finally {
+            for (Encuesta e : encuestas) {
+                if (e != null) removeEncuesta(e.getEncuestaId());
+            }
+        }
+    }
+
+    @Test
+    public void testFindEncuestasSoloFuturas() throws InputValidationException, InstanceNotFoundException {
+        Encuesta eFutura = null;
+        Encuesta ePasada = null;
+
+        try {
+            //  encuesta que finaliza en 2 días (FUTURA)
+            eFutura = createEncuesta(getValidEncuesta("Encuesta Futura"));
+
+            //  encuesta y forzamos su fecha a ser PASADA
+            // (No podemos crearla directamente con fecha pasada por la validación de createEncuesta)
+            ePasada = createEncuesta(getValidEncuesta("Encuesta Pasada"));
+            ePasada.setFechaFinalizacion(LocalDateTime.now().minusDays(1));
+            updateEncuesta(ePasada); // Usamos el helper de update
+
+            // buscamos solo futuras
+            List<Encuesta> foundFuturas = appService.findEncuestas("", true);
+            assertEquals(1, foundFuturas.size());
+            assertTrue(foundFuturas.contains(eFutura));
+            assertFalse(foundFuturas.contains(ePasada));
+
+            // Buscamos todas (sin filtro de fecha)
+            List<Encuesta> foundTodas = appService.findEncuestas("", false);
+            assertEquals(2, foundTodas.size());
+            assertTrue(foundTodas.contains(eFutura));
+            assertTrue(foundTodas.contains(ePasada));
+
+        } finally {
+            if (eFutura != null) removeEncuesta(eFutura.getEncuestaId());
+            if (ePasada != null) removeEncuesta(ePasada.getEncuestaId());
+        }
+    }
+
+    @Test
+    public void testResponderEncuesta()
+            throws InputValidationException, InstanceNotFoundException,
+            EncuestaCanceladaException, FechaDeRespuestaExpiradaException {
+        Encuesta e = null;
+        try {
+            e = createEncuesta(getValidEncuesta("Pregunta para responder"));
+
+            // usuario 1 responde Positivo
+            appService.responderEncuesta(e.getEncuestaId(), USER_EMAIL_1, true);
+
+            Encuesta eActualizada = appService.findEncuesta(e.getEncuestaId());
+            assertEquals(1, eActualizada.getRespuestasPositivas());
+            assertEquals(0, eActualizada.getRespuestasNegativas());
+
+            // usuario 2 responde Negativo
+            appService.responderEncuesta(e.getEncuestaId(), USER_EMAIL_2, false);
+            eActualizada = appService.findEncuesta(e.getEncuestaId());
+            assertEquals(1, eActualizada.getRespuestasPositivas());
+            assertEquals(1, eActualizada.getRespuestasNegativas());
+
+        } finally {
+            if (e != null) {
+                // El remove de Encuesta debe borrar en cascada las Respuestas (ON DELETE CASCADE en el SQL)
+                removeEncuesta(e.getEncuestaId());
+            }
+        }
+    }
+
+    @Test
+    public void testResponderEncuestaDosVeces()
+            throws InputValidationException, InstanceNotFoundException,
+            EncuestaCanceladaException, FechaDeRespuestaExpiradaException {
+        Encuesta e = null;
+        try {
+            e = createEncuesta(getValidEncuesta("Pregunta para responder dos veces"));
+
+            // usuario 1 responde Positivo
+            appService.responderEncuesta(e.getEncuestaId(), USER_EMAIL_1, true);
+            Encuesta eActualizada = appService.findEncuesta(e.getEncuestaId());
+            assertEquals(1, eActualizada.getRespuestasPositivas());
+            assertEquals(0, eActualizada.getRespuestasNegativas());
+
+            // mismo usuario cambia el voto
+            appService.responderEncuesta(e.getEncuestaId(), USER_EMAIL_1, false);
+            eActualizada = appService.findEncuesta(e.getEncuestaId());
+            assertEquals(0, eActualizada.getRespuestasPositivas());
+            assertEquals(1, eActualizada.getRespuestasNegativas());
+
+            // mismo usuario responde otra vez lo mismo (no debe cambiar contador)
+            appService.responderEncuesta(e.getEncuestaId(), USER_EMAIL_1, false);
+            eActualizada = appService.findEncuesta(e.getEncuestaId());
+            assertEquals(0, eActualizada.getRespuestasPositivas());
+            assertEquals(1, eActualizada.getRespuestasNegativas());
+
+        } finally {
+            if (e != null) {
+                removeEncuesta(e.getEncuestaId());
+            }
+        }
+    }
+
+    @Test
+    public void testResponderEncuestaValidaciones() throws InstanceNotFoundException {
+        Encuesta eTest = null;
+
+        try {
+            // Test Encuesta Inexistente
+            assertThrows(InstanceNotFoundException.class, () -> {
+                appService.responderEncuesta(NON_EXISTENT_ENCUESTA_ID, USER_EMAIL_1, true);
+            });
+
+            eTest = createEncuesta(getValidEncuesta("Test validaciones"));
+
+            // Test Email Inválido (null)
+            Encuesta finalETest1 = eTest;
+            assertThrows(InputValidationException.class, () -> {
+                appService.responderEncuesta(finalETest1.getEncuestaId(), null, true);
+            });
+            // Test Email Inválido (vacío)
+            assertThrows(InputValidationException.class, () -> {
+                appService.responderEncuesta(finalETest1.getEncuestaId(), " ", true);
+            });
+
+            // Test Encuesta Cancelada
+            eTest.setCancelado(true);
+            updateEncuesta(eTest);
+
+            Encuesta finalETest2 = eTest;
+            assertThrows(EncuestaCanceladaException.class, () -> {
+                appService.responderEncuesta(finalETest2.getEncuestaId(), USER_EMAIL_1, true);
+            });
+
+            // Des-cancelamos para el siguiente test
+            eTest.setCancelado(false);
+            updateEncuesta(eTest);
+
+            // Test Encuesta Expirada
+            eTest.setFechaFinalizacion(LocalDateTime.now().minusSeconds(1)); // Expirada por poco
+            updateEncuesta(eTest);
+
+            Encuesta finalETest3 = eTest;
+            assertThrows(FechaDeRespuestaExpiradaException.class, () -> {
+                appService.responderEncuesta(finalETest3.getEncuestaId(), USER_EMAIL_1, true);
+            });
+
+        } finally {
+            if (eTest != null) removeEncuesta(eTest.getEncuestaId());
+        }
+    }
 }
