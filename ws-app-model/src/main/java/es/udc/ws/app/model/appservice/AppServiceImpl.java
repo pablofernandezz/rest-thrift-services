@@ -94,8 +94,79 @@ public class AppServiceImpl implements AppService {
     }
 
     @Override
-    public void responderEncuesta(Long encuestaId, String emailEmpleado, boolean esPositiva) {
-        throw new UnsupportedOperationException();
+    public void responderEncuesta(Long encuestaId, String emailEmpleado, boolean esPositiva)
+            throws InputValidationException, InstanceNotFoundException, EncuestaCanceladaException, FechaDeRespuestaExpiradaException{
+        if(emailEmpleado== null || emailEmpleado.isBlank()){
+            throw new InputValidationException("El email del empleado no puede ser nulo o vacío");
+        }
+
+        try(Connection connection = dataSource.getConnection()){
+            try{
+                //inicio de la transaccion
+                connection.setTransactionIsolation(Connection.TRANSACTION_SERIALIZABLE);
+                connection.setAutoCommit(false);
+
+                //biscamos y validamos encuesta
+                Encuesta encuesta = encuestaDao.find(connection, encuestaId);
+
+                if(encuesta.isCancelado()){
+                    throw new EncuestaCanceladaException(encuestaId);
+                }
+                if(encuesta.getFechaFinalizacion().isBefore(LocalDateTime.now())){
+                    throw new FechaDeRespuestaExpiradaException(encuestaId, encuesta.getFechaFinalizacion());
+                }
+
+                //comprobar si ya se respondio a esa encuesta
+                Long oldRespuestaId = respuestaDao.haRespondido(connection, encuestaId, emailEmpleado);
+                LocalDateTime fechaRespuesta = LocalDateTime.now().withNano(0);
+
+                if(oldRespuestaId == null){     //este es el caso de que no se haya respondido -> creamos la respuesta
+                    Respuesta nuevaRespuesta = new Respuesta(encuestaId, emailEmpleado, esPositiva);
+                    nuevaRespuesta.setFechaRespuesta(fechaRespuesta);
+
+                    respuestaDao.create(connection, nuevaRespuesta);
+
+                    if(esPositiva){     //actualización de contadores
+                        encuesta.setRespuestasPositivas(encuesta.getRespuestasPositivas()+1);
+                    }else{
+                        encuesta.setRespuestasNegativas(encuesta.getRespuestasNegativas()+1);
+                    }
+                }else{      //si ya se contestó se actualiza la rspuesta
+                    Respuesta oldRespuesta = respuestaDao.find(connection, oldRespuestaId); // Implementado por P2
+
+                    if (oldRespuesta.isPositiva() != esPositiva) {
+                        if (esPositiva) {
+                            encuesta.setRespuestasPositivas(encuesta.getRespuestasPositivas() + 1);
+                            encuesta.setRespuestasNegativas(encuesta.getRespuestasNegativas() - 1);
+                        } else {
+                            encuesta.setRespuestasPositivas(encuesta.getRespuestasPositivas() - 1);
+                            encuesta.setRespuestasNegativas(encuesta.getRespuestasNegativas() + 1);
+                        }
+                    }
+
+                    oldRespuesta.setPositiva(esPositiva);
+                    oldRespuesta.setFechaRespuesta(fechaRespuesta);
+                    respuestaDao.update(connection, oldRespuesta);
+                }
+                //actualizar bd
+                encuestaDao.update(connection, encuesta);
+
+                // commit
+                connection.commit();
+
+            } catch (InstanceNotFoundException | EncuestaCanceladaException | FechaDeRespuestaExpiradaException | InputValidationException e) {
+                connection.rollback();
+                throw e; // Lanza las excepciones de negocio
+            } catch (SQLException e) {
+                connection.rollback();
+                throw new RuntimeException(e); //  error genérico
+            } catch (RuntimeException | Error e) {
+                connection.rollback();
+                throw e; // otros errores
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
