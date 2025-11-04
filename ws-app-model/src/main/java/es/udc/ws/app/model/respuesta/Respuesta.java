@@ -1,6 +1,7 @@
 package es.udc.ws.app.model.respuesta;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 public class Respuesta {
     private long idRespuesta;
@@ -33,5 +34,22 @@ public class Respuesta {
     public void setPositiva(boolean positiva) {this.positiva = positiva;}
     public void setFechaRespuesta(LocalDateTime fechaRespuesta) {
         this.fechaRespuesta = (fechaRespuesta != null) ? fechaRespuesta.withNano(0) : null;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Respuesta respuesta = (Respuesta) o;
+        return idRespuesta == respuesta.idRespuesta &&
+                idEncuesta == respuesta.idEncuesta &&
+                positiva == respuesta.positiva &&
+                Objects.equals(emailEmpleado, respuesta.emailEmpleado) &&
+                Objects.equals(fechaRespuesta, respuesta.fechaRespuesta);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(idRespuesta, idEncuesta, emailEmpleado, positiva, fechaRespuesta);
     }
 }
