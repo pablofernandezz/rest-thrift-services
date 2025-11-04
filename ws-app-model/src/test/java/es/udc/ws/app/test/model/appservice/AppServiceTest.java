@@ -379,4 +379,74 @@ public class AppServiceTest {
             if (eTest != null) removeEncuesta(eTest.getEncuestaId());
         }
     }
+
+    //FUNC-5
+    @Test
+    public void testCancelarEncuesta()
+            throws InstanceNotFoundException, EncuestaYaCanceladaException, EncuestaYaExpiradaException {
+        Encuesta e = null;
+        try {
+            e = createEncuesta(getValidEncuesta("Pregunta para cancelar"));
+            assertFalse(e.isCancelado());
+
+            appService.cancelarEncuesta(e.getEncuestaId());
+
+            Encuesta eCancelada = appService.findEncuesta(e.getEncuestaId());
+            assertTrue(eCancelada.isCancelado());
+
+        } finally {
+            if (e != null) {
+                removeEncuesta(e.getEncuestaId());
+            }
+        }
+    }
+
+    @Test
+    public void testCancelarEncuestaNoEncontrada() {
+        assertThrows(InstanceNotFoundException.class, () -> {
+            appService.cancelarEncuesta(NON_EXISTENT_ENCUESTA_ID);
+        });
+    }
+
+    @Test
+    public void testCancelarEncuestaYaCancelada()
+            throws InstanceNotFoundException, EncuestaYaCanceladaException, EncuestaYaExpiradaException {
+        Encuesta e = null;
+        try {
+            e = createEncuesta(getValidEncuesta("Pregunta doble cancel"));
+            appService.cancelarEncuesta(e.getEncuestaId());
+
+            Encuesta finalE = e;
+            assertThrows(EncuestaYaCanceladaException.class, () -> {
+                appService.cancelarEncuesta(finalE.getEncuestaId());
+            });
+
+        } finally {
+            if (e != null) {
+                removeEncuesta(e.getEncuestaId());
+            }
+        }
+    }
+
+    @Test
+    public void testCancelarEncuestaExpirada() throws InstanceNotFoundException {
+        Encuesta e = null;
+        try {
+            e = createEncuesta(getValidEncuesta("Pregunta expira"));
+
+            e.setFechaFinalizacion(LocalDateTime.now().minusSeconds(1));
+            updateEncuesta(e);
+
+            Encuesta finalE = e;
+            assertThrows(EncuestaYaExpiradaException.class, () -> {
+                appService.cancelarEncuesta(finalE.getEncuestaId());
+            });
+
+        } finally {
+            if (e != null) {
+                removeEncuesta(e.getEncuestaId());
+            }
+        }
+    }
+
 }

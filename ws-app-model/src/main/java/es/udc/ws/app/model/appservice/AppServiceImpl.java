@@ -170,10 +170,44 @@ public class AppServiceImpl implements AppService {
     }
 
     @Override
-    public void cancelarEncuesta(Long encuestaId) {
-        throw new UnsupportedOperationException();
-    }
+    public void cancelarEncuesta(Long encuestaId)
+            throws InstanceNotFoundException, EncuestaYaCanceladaException, EncuestaYaExpiradaException {
 
+        try (Connection connection = dataSource.getConnection()) {
+            try {
+                connection.setTransactionIsolation(Connection.TRANSACTION_SERIALIZABLE);
+                connection.setAutoCommit(false);
+
+                Encuesta encuesta = encuestaDao.find(connection, encuestaId);
+
+                if (encuesta.isCancelado()) {
+                    connection.commit();
+                    throw new EncuestaYaCanceladaException(encuestaId);
+                }
+                if (encuesta.getFechaFinalizacion().isBefore(LocalDateTime.now())) {
+                    connection.commit();
+                    throw new EncuestaYaExpiradaException(encuestaId);
+                }
+
+                encuesta.setCancelado(true);
+                encuestaDao.update(connection, encuesta);
+
+                connection.commit();
+
+            } catch (InstanceNotFoundException | EncuestaYaCanceladaException | EncuestaYaExpiradaException e) {
+                connection.commit();
+                throw e;
+            } catch (SQLException e) {
+                connection.rollback();
+                throw new RuntimeException(e);
+            } catch (RuntimeException | Error e) {
+                connection.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
     @Override
     public java.util.List<es.udc.ws.app.model.respuesta.Respuesta> getRespuestas(Long encuestaId, boolean soloPositivas) {
         throw new UnsupportedOperationException();
