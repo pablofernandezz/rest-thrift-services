@@ -31,5 +31,7 @@ public class Respuesta {
     public void setIdEncuesta(long idEncuesta) {this.idEncuesta = idEncuesta;}
     public void setEmailEmpleado(String emailEmpleado) {this.emailEmpleado = emailEmpleado;}
     public void setPositiva(boolean positiva) {this.positiva = positiva;}
-    public void setFechaRespuesta(LocalDateTime fechaRespuesta) {this.fechaRespuesta = fechaRespuesta;}
+    public void setFechaRespuesta(LocalDateTime fechaRespuesta) {
+        this.fechaRespuesta = (fechaRespuesta != null) ? fechaRespuesta.withNano(0) : null;
+    }
 }

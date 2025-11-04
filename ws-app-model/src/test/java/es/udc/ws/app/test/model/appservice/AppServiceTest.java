@@ -219,7 +219,7 @@ public class AppServiceTest {
         try {
             e1 = createEncuesta(getValidEncuesta("Pregunta A"));
             encuestas.add(e1);
-            try { Thread.sleep(10); } catch (InterruptedException ex) {}
+            try { Thread.sleep(1001); } catch (InterruptedException ex) {}
             e2 = createEncuesta(getValidEncuesta("Pregunta B"));
             encuestas.add(e2);
 

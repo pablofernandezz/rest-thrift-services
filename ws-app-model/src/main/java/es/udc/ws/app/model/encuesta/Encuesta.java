@@ -52,7 +52,7 @@ public class Encuesta {
     }
 
     public void setFechaCreacion(LocalDateTime fechaCreacion) {
-        this.fechaCreacion = fechaCreacion;
+        this.fechaCreacion = (fechaCreacion != null) ? fechaCreacion.withNano(0) : null;
     }
 
     public LocalDateTime getFechaFinalizacion() {
@@ -60,7 +60,7 @@ public class Encuesta {
     }
 
     public void setFechaFinalizacion(LocalDateTime fechaFinalizacion) {
-        this.fechaFinalizacion = fechaFinalizacion;
+        this.fechaFinalizacion = (fechaFinalizacion != null) ? fechaFinalizacion.withNano(0) : null;
     }
 
     public boolean isCancelado() {

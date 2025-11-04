@@ -77,65 +77,72 @@ public class Jdbc3CcSqlEncuestaDao implements SqlEncuestaDao {
     }
 
     @Override
-    public List<Encuesta> findByKeywords(Connection connection, String keywords, boolean soloFuturas) {
-        String[] words = keywords != null ? keywords.trim().split("\\s+") : new String[0];
-        boolean hasKeywords = words.length > 0 && !keywords.trim().isEmpty();
+    public List<Encuesta> findByKeywords(Connection connection, String keywords, boolean futureOnly) {
 
-        String queryString = "SELECT encuestaId, pregunta, fechaCreacion, fechaFinalizacion, " +
-                "cancelado, respPositivas, respNegativas " +
-                "FROM Encuesta";
-
-        if (hasKeywords || soloFuturas) {
-            queryString += " WHERE ";
+        String[] keywordsArray;
+        if (keywords == null || keywords.trim().isEmpty()) {
+            keywordsArray = new String[0];
+        } else {
+            keywordsArray = keywords.toLowerCase().split("\\s+");
         }
-        if (hasKeywords) {
-            for (int i = 0; i < words.length; i++) {
-                queryString += "LOWER(pregunta) LIKE LOWER(?)";
-                if (i < words.length - 1) {
-                    queryString += " AND ";
+
+        StringBuilder queryString = new StringBuilder(
+                "SELECT encuestaId, pregunta, fechaCreacion, fechaFinalizacion, " +
+                        "cancelado, respPositivas, respNegativas FROM Encuesta"
+        );
+
+        if (keywordsArray.length > 0) {
+            queryString.append(" WHERE ");
+            for (int i = 0; i < keywordsArray.length; i++) {
+                if (i > 0) {
+                    queryString.append(" AND ");
                 }
+                queryString.append("LOWER(pregunta) LIKE ?");
             }
         }
-        if (soloFuturas) {
-            if (hasKeywords) {
-                queryString += " AND ";
-            }
-            queryString += "fechaFinalizacion > ?";
-        }
-        queryString += " ORDER BY fechaCreacion DESC";
 
-        try (PreparedStatement preparedStatement = connection.prepareStatement(queryString)) {
+        if (futureOnly) {
+            if (keywordsArray.length == 0) {
+                queryString.append(" WHERE ");
+            } else {
+                queryString.append(" AND ");
+            }
+            queryString.append("fechaFinalizacion > ?");
+        }
+
+        queryString.append(" ORDER BY fechaCreacion DESC");
+
+        try (PreparedStatement preparedStatement = connection.prepareStatement(queryString.toString())) {
+
             int paramIndex = 1;
 
-            if (hasKeywords) {
-                for (String word : words) {
-                    preparedStatement.setString(paramIndex++, "%" + word + "%");
-                }
+            for (String keyword : keywordsArray) {
+                preparedStatement.setString(paramIndex++, "%" + keyword + "%");
             }
 
-            if (soloFuturas) {
+            if (futureOnly) {
                 preparedStatement.setTimestamp(paramIndex++, Timestamp.valueOf(LocalDateTime.now()));
             }
 
             ResultSet resultSet = preparedStatement.executeQuery();
-            List<Encuesta> encuestas = new ArrayList<>();
 
+                List<Encuesta> encuestas = new ArrayList<>();
             while (resultSet.next()) {
                 int i = 1;
                 Long encuestaId = resultSet.getLong(i++);
                 String pregunta = resultSet.getString(i++);
-                Timestamp fechaCreacionTS = resultSet.getTimestamp(i++);
-                Timestamp fechaFinalizacionTS = resultSet.getTimestamp(i++);
+                LocalDateTime fechaCreacion = resultSet.getTimestamp(i++).toLocalDateTime();
+                LocalDateTime fechaFinalizacion = resultSet.getTimestamp(i++).toLocalDateTime();
                 boolean cancelado = resultSet.getBoolean(i++);
                 int respPositivas = resultSet.getInt(i++);
                 int respNegativas = resultSet.getInt(i++);
 
-                LocalDateTime fechaCreacion = fechaCreacionTS.toLocalDateTime();
-                LocalDateTime fechaFinalizacion = fechaFinalizacionTS.toLocalDateTime();
-
-                encuestas.add(new Encuesta(encuestaId, pregunta, fechaCreacion, fechaFinalizacion,
-                        cancelado, respPositivas, respNegativas));
+                encuestas.add(new Encuesta(
+                        encuestaId, pregunta, fechaCreacion, fechaFinalizacion,
+                        cancelado, respPositivas, respNegativas
+                ));
             }
+
             return encuestas;
 
         } catch (SQLException e) {
@@ -171,7 +178,24 @@ public class Jdbc3CcSqlEncuestaDao implements SqlEncuestaDao {
         }    }
 
     @Override
-    public void remove(Connection connection, Long idEncuesta) throws InstanceNotFoundException {
-        throw new UnsupportedOperationException("Not implemented yet.");
+    public void remove(Connection connection, Long id_encuesta) throws InstanceNotFoundException {
+
+        String queryString = "DELETE FROM Encuesta WHERE encuestaId = ?";
+
+        try (PreparedStatement preparedStatement = connection.prepareStatement(queryString)) {
+
+            int i = 1;
+            preparedStatement.setLong(i++, id_encuesta);
+
+            int removedRows = preparedStatement.executeUpdate();
+
+            if (removedRows == 0) {
+                throw new InstanceNotFoundException(id_encuesta,
+                        Encuesta.class.getName());
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

@@ -154,15 +154,15 @@ public class AppServiceImpl implements AppService {
                 // commit
                 connection.commit();
 
-            } catch (InstanceNotFoundException | EncuestaCanceladaException | FechaDeRespuestaExpiradaException | InputValidationException e) {
-                connection.rollback();
-                throw e; // Lanza las excepciones de negocio
+            } catch (InstanceNotFoundException | EncuestaCanceladaException | FechaDeRespuestaExpiradaException e) {
+                connection.commit();
+                throw e;
             } catch (SQLException e) {
                 connection.rollback();
-                throw new RuntimeException(e); //  error genérico
+                throw new RuntimeException(e);
             } catch (RuntimeException | Error e) {
                 connection.rollback();
-                throw e; // otros errores
+                throw e;
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
