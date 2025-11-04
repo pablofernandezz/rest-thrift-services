@@ -15,7 +15,6 @@ import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
-import java.util.List;
 
 import static es.udc.ws.app.model.util.ModelConstants.APP_DATA_SOURCE;
 
@@ -209,7 +208,15 @@ public class AppServiceImpl implements AppService {
         }
     }
     @Override
-    public java.util.List<es.udc.ws.app.model.respuesta.Respuesta> getRespuestas(Long encuestaId, boolean soloPositivas) {
-        throw new UnsupportedOperationException();
+    public java.util.List<Respuesta> getRespuestas(Long encuestaId, boolean soloPositivas)
+            throws InstanceNotFoundException {
+        try (Connection connection = dataSource.getConnection()){
+            //validamos que la encuesta existe, sino lanzamos excepcion
+            encuestaDao.find(connection, encuestaId);
+            //si existe llamamos al dao de respuestas
+            return respuestaDao.findByEncuesta(connection, encuestaId, soloPositivas);
+        }catch (SQLException e){
+            throw new RuntimeException(e);
+        }
     }
 }
