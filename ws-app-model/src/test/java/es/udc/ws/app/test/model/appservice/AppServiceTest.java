@@ -449,4 +449,64 @@ public class AppServiceTest {
         }
     }
 
+    //FUNC-6
+    @Test
+    public void testGetRespuestas()
+            throws InstanceNotFoundException, InputValidationException,
+            EncuestaCanceladaException, FechaDeRespuestaExpiradaException {
+        Encuesta e = null;
+        try{
+            e = createEncuesta(getValidEncuesta("Pregunta para F6"));
+
+            //añadir respuesta
+            appService.responderEncuesta(e.getEncuestaId(), USER_EMAIL_1, true);
+            appService.responderEncuesta(e.getEncuestaId(), USER_EMAIL_2, false);
+
+            //probamos getRespuestas (todas)
+            List<Respuesta> todasRespuestas = appService.getRespuestas(e.getEncuestaId(), false);
+            assertEquals(2, todasRespuestas.size());
+
+            //ahora con solo positivas
+            List<Respuesta> respuestasPositivas = appService.getRespuestas(e.getEncuestaId(), true);
+            assertEquals(1, respuestasPositivas.size());
+            assertTrue(respuestasPositivas.get(0).isPositiva());
+            assertEquals(USER_EMAIL_1, respuestasPositivas.get(0).getEmailEmpleado());
+        }finally {
+            if (e != null) {
+                removeEncuesta(e.getEncuestaId());  //borramos en cascada las respuestas
+            }
+        }
+    }
+
+    @Test
+    public void testGetRespuestasEncuestaVacia() throws InstanceNotFoundException {
+        Encuesta e = null;
+        try {
+            e = createEncuesta(getValidEncuesta("Pregunta F6 vacía"));
+
+            // probamos getRespuestas (todas)
+            List<Respuesta> todasRespuestas = appService.getRespuestas(e.getEncuestaId(), false);
+            assertTrue(todasRespuestas.isEmpty());
+
+            // probar ahora solo positivas
+            List<Respuesta> respuestasPositivas = appService.getRespuestas(e.getEncuestaId(), true);
+            assertTrue(respuestasPositivas.isEmpty());
+
+        } finally {
+            if (e != null) {
+                removeEncuesta(e.getEncuestaId());
+            }
+        }
+    }
+
+    @Test
+    public void testGetRespuestasEncuestaNoEncontrada() {
+        assertThrows(InstanceNotFoundException.class, () -> {
+            appService.getRespuestas(NON_EXISTENT_ENCUESTA_ID, false);
+        });
+        assertThrows(InstanceNotFoundException.class, () -> {
+            appService.getRespuestas(NON_EXISTENT_ENCUESTA_ID, true);
+        });
+    }
+
 }
