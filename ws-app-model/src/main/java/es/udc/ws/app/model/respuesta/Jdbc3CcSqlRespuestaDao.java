@@ -66,7 +66,41 @@ public class Jdbc3CcSqlRespuestaDao implements SqlRespuestaDao {
 
     @Override
     public List<Respuesta> findByEncuesta(Connection connection, long idEncuesta, boolean soloPositivas) {
-        throw new UnsupportedOperationException("Método no implementado todavía");
+        
+        StringBuilder queryString = new StringBuilder(
+                "SELECT idRespuesta, idEncuesta, emailEmpleado, positiva, fechaRespuesta " +
+                "FROM Respuesta WHERE idEncuesta = ?"
+        );
+
+        if (soloPositivas) {
+            queryString.append(" AND positiva = true");
+        }
+        
+        queryString.append(" ORDER BY fechaRespuesta DESC");
+
+        try (PreparedStatement preparedStatement = connection.prepareStatement(queryString.toString())) {
+
+            preparedStatement.setLong(1, idEncuesta);
+
+            ResultSet resultSet = preparedStatement.executeQuery();
+
+            List<Respuesta> respuestas = new ArrayList<>();
+            while (resultSet.next()) {
+                int i = 1;
+                long idRespuesta = resultSet.getLong(i++);
+                long idEncuestaResult = resultSet.getLong(i++);
+                String emailEmpleado = resultSet.getString(i++);
+                boolean positiva = resultSet.getBoolean(i++);
+                LocalDateTime fechaRespuesta = resultSet.getTimestamp(i++).toLocalDateTime();
+
+                respuestas.add(new Respuesta(idEncuestaResult, (int) idRespuesta, emailEmpleado, positiva, fechaRespuesta));
+            }
+
+            return respuestas;
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
