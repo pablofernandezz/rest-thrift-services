@@ -95,13 +95,12 @@ public abstract class AbstractSqlRespuestaDao implements SqlRespuestaDao {
             if (resultSet.next()) {
                 long idRespuesta = resultSet.getLong(1);
                 boolean positiva = resultSet.getBoolean(2);
-                LocalDateTime fechaRespuesta = resultSet.getTimestamp(3).toLocalDateTime();
+                java.time.LocalDateTime fechaRespuesta = resultSet.getTimestamp(3).toLocalDateTime();
 
                 return new Respuesta(idEncuesta, (int) idRespuesta, emailEmpleado, positiva, fechaRespuesta);
             }
             return null;
-
-        } catch (SQLException e) {
+        } catch (java.sql.SQLException e) {
             throw new RuntimeException(e);
         }
     }
@@ -140,8 +139,7 @@ public abstract class AbstractSqlRespuestaDao implements SqlRespuestaDao {
             if (removedRows == 0) {
                 throw new InstanceNotFoundException(idRespuesta, Respuesta.class.getName());
             }
-
-        } catch (SQLException e) {
+        } catch (java.sql.SQLException e) {
             throw new RuntimeException(e);
         }
     }

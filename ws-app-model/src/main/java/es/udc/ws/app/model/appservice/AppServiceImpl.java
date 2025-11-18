@@ -94,44 +94,43 @@ public class AppServiceImpl implements AppService {
 
     @Override
     public void responderEncuesta(Long encuestaId, String emailEmpleado, boolean esPositiva)
-            throws InputValidationException, InstanceNotFoundException, EncuestaCanceladaException, FechaDeRespuestaExpiradaException{
-        if(emailEmpleado== null || emailEmpleado.isBlank()){
-            throw new InputValidationException("El email del empleado no puede ser nulo o vacío");
-        }
+            throws InputValidationException, InstanceNotFoundException, EncuestaCanceladaException, FechaDeRespuestaExpiradaException {
 
-        try(Connection connection = dataSource.getConnection()){
-            try{
-                //inicio de la transaccion
+        validateResponderEncuesta(emailEmpleado);
+
+        try (Connection connection = dataSource.getConnection()) {
+            try {
                 connection.setTransactionIsolation(Connection.TRANSACTION_SERIALIZABLE);
                 connection.setAutoCommit(false);
 
-                //biscamos y validamos encuesta
                 Encuesta encuesta = encuestaDao.find(connection, encuestaId);
 
-                if(encuesta.isCancelado()){
+                if (encuesta.isCancelado()) {
+                    connection.commit();
                     throw new EncuestaCanceladaException(encuestaId);
                 }
-                if(encuesta.getFechaFinalizacion().isBefore(LocalDateTime.now())){
+                if (encuesta.getFechaFinalizacion().isBefore(LocalDateTime.now())) {
+                    connection.commit();
                     throw new FechaDeRespuestaExpiradaException(encuestaId, encuesta.getFechaFinalizacion());
                 }
 
-                //comprobar si ya se respondio a esa encuesta
-                Long oldRespuestaId = respuestaDao.haRespondido(connection, encuestaId, emailEmpleado);
+                Respuesta oldRespuesta = respuestaDao.haRespondido(connection, encuestaId, emailEmpleado);
+
                 LocalDateTime fechaRespuesta = LocalDateTime.now().withNano(0);
+                Respuesta nuevaRespuesta = new Respuesta(encuestaId, emailEmpleado, esPositiva);
+                nuevaRespuesta.setFechaRespuesta(fechaRespuesta);
 
-                if(oldRespuestaId == null){     //este es el caso de que no se haya respondido -> creamos la respuesta
-                    Respuesta nuevaRespuesta = new Respuesta(encuestaId, emailEmpleado, esPositiva);
-                    nuevaRespuesta.setFechaRespuesta(fechaRespuesta);
-
+                if (oldRespuesta == null) {
                     respuestaDao.create(connection, nuevaRespuesta);
 
-                    if(esPositiva){     //actualización de contadores
-                        encuesta.setRespuestasPositivas(encuesta.getRespuestasPositivas()+1);
-                    }else{
-                        encuesta.setRespuestasNegativas(encuesta.getRespuestasNegativas()+1);
+                    if (esPositiva) {
+                        encuesta.setRespuestasPositivas(encuesta.getRespuestasPositivas() + 1);
+                    } else {
+                        encuesta.setRespuestasNegativas(encuesta.getRespuestasNegativas() + 1);
                     }
-                }else{      //si ya se contestó se actualiza la rspuesta
-                    Respuesta oldRespuesta = respuestaDao.find(connection, oldRespuestaId); // Implementado por P2
+                } else {
+                    nuevaRespuesta.setIdRespuesta(oldRespuesta.getIdRespuesta());
+                    respuestaDao.update(connection, nuevaRespuesta);
 
                     if (oldRespuesta.isPositiva() != esPositiva) {
                         if (esPositiva) {
@@ -142,15 +141,9 @@ public class AppServiceImpl implements AppService {
                             encuesta.setRespuestasNegativas(encuesta.getRespuestasNegativas() + 1);
                         }
                     }
-
-                    oldRespuesta.setPositiva(esPositiva);
-                    oldRespuesta.setFechaRespuesta(fechaRespuesta);
-                    respuestaDao.update(connection, oldRespuesta);
                 }
-                //actualizar bd
-                encuestaDao.update(connection, encuesta);
 
-                // commit
+                encuestaDao.update(connection, encuesta);
                 connection.commit();
 
             } catch (InstanceNotFoundException | EncuestaCanceladaException | FechaDeRespuestaExpiradaException e) {
