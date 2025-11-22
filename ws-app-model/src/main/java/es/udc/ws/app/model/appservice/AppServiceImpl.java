@@ -29,13 +29,19 @@ public class AppServiceImpl implements AppService {
         respuestaDao = SqlRespuestaDaoFactory.getDao();
     }
 
-    //metodo de validacion privado (F1)
+    // Metodo de validacion privado para crear encuesta (FUNC-1)
     private void validateEncuesta(Encuesta encuesta) throws InputValidationException {
         if (encuesta.getPregunta()== null||encuesta.getPregunta().isBlank()){
             throw new InputValidationException("La pregunta no puede ser nula o estar vacía");
         }
         if (encuesta.getFechaFinalizacion() == null){
             throw new InputValidationException("La fecha de finalización no puede ser nula");
+        }
+    }
+    //añadimos este metodo faltante en la primera iteracion
+    private void validateResponderEncuesta(String emailEmpleado) throws InputValidationException {
+        if (emailEmpleado == null || emailEmpleado.isBlank()) {
+            throw new InputValidationException("El email del empleado no puede ser nulo o vacío");
         }
     }
 
