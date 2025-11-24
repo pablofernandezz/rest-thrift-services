@@ -1,0 +1,78 @@
+package es.udc.ws.app.client.service.dto;
+
+public class ClientEncuestaDto {
+
+    private Long encuestaId;
+    private String pregunta;
+    private String fechaFinalizacion;
+    private boolean cancelado;
+    private int respPositivas;
+    private int respNegativas;
+
+    public ClientEncuestaDto() {
+    }
+
+    public ClientEncuestaDto(Long encuestaId, String pregunta, String fechaFinalizacion, boolean cancelado, int respPositivas, int respNegativas) {
+        this.encuestaId = encuestaId;
+        this.pregunta = pregunta;
+        this.fechaFinalizacion = fechaFinalizacion;
+        this.cancelado = cancelado;
+        this.respPositivas = respPositivas;
+        this.respNegativas = respNegativas;
+    }
+
+    public Long getEncuestaId() {
+        return encuestaId;
+    }
+
+    public void setEncuestaId(Long encuestaId) {
+        this.encuestaId = encuestaId;
+    }
+
+    public String getPregunta() {
+        return pregunta;
+    }
+
+    public void setPregunta(String pregunta) {
+        this.pregunta = pregunta;
+    }
+
+    public String getFechaFinalizacion() {
+        return fechaFinalizacion;
+    }
+
+    public void setFechaFinalizacion(String fechaFinalizacion) {
+        this.fechaFinalizacion = fechaFinalizacion;
+    }
+
+    public boolean isCancelado() {
+        return cancelado;
+    }
+
+    public void setCancelado(boolean cancelado) {
+        this.cancelado = cancelado;
+    }
+
+    public int getRespuestasPositivas() {
+        return respPositivas;
+    }
+
+    public void setRespuestasPositivas(int respPositivas) {
+        this.respPositivas = respPositivas;
+    }
+
+    public int getRespuestasNegativas() {
+        return respNegativas;
+    }
+
+    public void setRespuestasNegativas(int respNegativas) {
+        this.respNegativas = respNegativas;
+    }
+
+    @Override
+    public String toString() {
+        return "ClientEncuestaDto [encuestaId=" + encuestaId + ", pregunta=" + pregunta + ", fechaFinalizacion="
+                + fechaFinalizacion + ", cancelado=" + cancelado + ", respPositivas=" + respPositivas
+                + ", respNegativas=" + respNegativas + "]";
+    }
+}
