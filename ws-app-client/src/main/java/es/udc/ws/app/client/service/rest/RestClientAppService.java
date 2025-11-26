@@ -1,4 +1,128 @@
-package es.udc.ws.app.client.service.rest.json;
+package es.udc.ws.app.client.service.rest;
 
-public class RestClientAppService {
+import com.fasterxml.jackson.core.util.DefaultPrettyPrinter;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import es.udc.ws.app.client.service.ClientAppService;
+import es.udc.ws.app.client.service.dto.ClientEncuestaDto;
+import es.udc.ws.app.client.service.dto.ClientRespuestaDto;
+import es.udc.ws.app.client.service.exceptions.ClientEncuestaCanceladaException;
+import es.udc.ws.app.client.service.exceptions.ClientEncuestaYaCanceladaException;
+import es.udc.ws.app.client.service.exceptions.ClientEncuestaYaExpiradaException;
+import es.udc.ws.app.client.service.exceptions.ClientFechaDeRespuestaExpiradaException;
+import es.udc.ws.app.client.service.exceptions.ClientFechaFinInvalidaException;
+import es.udc.ws.app.client.service.rest.json.JsonToClientEncuestaDtoConversor;
+import es.udc.ws.util.configuration.ConfigurationParametersManager;
+import es.udc.ws.util.exceptions.InputValidationException;
+import es.udc.ws.util.exceptions.InstanceNotFoundException;
+import es.udc.ws.util.json.ObjectMapperFactory;
+import es.udc.ws.util.json.exceptions.ParsingException;
+import org.apache.hc.client5.http.classic.methods.HttpPost;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.HttpStatus;
+import org.apache.hc.core5.http.io.entity.StringEntity;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.List;
+
+public class RestClientAppService implements ClientAppService {
+
+    private final String endpointAddress;
+
+    public RestClientAppService() {
+        endpointAddress = ConfigurationParametersManager.getParameter("ws-app-service.endpointAddress");
+    }
+
+    private InputStream toInputStream(ClientEncuestaDto encuestaDto) {
+        try {
+            ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+            ObjectMapper objectMapper = ObjectMapperFactory.instance();
+            objectMapper.writer(new DefaultPrettyPrinter()).writeValue(outputStream, encuestaDto);
+            return new java.io.ByteArrayInputStream(outputStream.toByteArray());
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void validateStatusCode(int statusCode, int expectedStatusCode, Long encuestaId)
+            throws InputValidationException, InstanceNotFoundException, ClientFechaFinInvalidaException,
+            ClientEncuestaYaCanceladaException, ClientEncuestaYaExpiradaException {
+
+        if (statusCode == expectedStatusCode) {
+            return;
+        }
+
+        switch (statusCode) {
+            case HttpStatus.SC_BAD_REQUEST:
+                throw new InputValidationException("Invalid Request");
+            case HttpStatus.SC_NOT_FOUND:
+                throw new InstanceNotFoundException(encuestaId, "Encuesta");
+            case HttpStatus.SC_GONE:
+                throw new ClientFechaFinInvalidaException("Fecha fin invalida");
+            case HttpStatus.SC_FORBIDDEN:
+                throw new ClientEncuestaYaCanceladaException(encuestaId);
+            case HttpStatus.SC_CONFLICT:
+                throw new ClientEncuestaYaExpiradaException(encuestaId);
+            default:
+                throw new RuntimeException("HTTP error; status code = " + statusCode);
+        }
+    }
+
+    @Override
+    public Long addEncuesta(ClientEncuestaDto encuesta) throws InputValidationException, ClientFechaFinInvalidaException {
+        try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
+            HttpPost request = new HttpPost(endpointAddress + "encuestas");
+            request.setEntity(new StringEntity(
+                    new String(toInputStream(encuesta).readAllBytes()),
+                    ContentType.APPLICATION_JSON));
+
+            try (ClassicHttpResponse response = httpClient.executeOpen(null, request, null)) {
+                validateStatusCode(response.getCode(), HttpStatus.SC_CREATED, null);
+                return JsonToClientEncuestaDtoConversor.toClientEncuestaDto(response.getEntity().getContent()).getEncuestaId();
+            }
+        } catch (IOException | InstanceNotFoundException | ClientEncuestaYaCanceladaException | ClientEncuestaYaExpiradaException | ParsingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public void cancelarEncuesta(Long encuestaId) throws InstanceNotFoundException,
+            ClientEncuestaYaCanceladaException, ClientEncuestaYaExpiradaException {
+        try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
+            HttpPost request = new HttpPost(endpointAddress + "encuestas/" + encuestaId + "/cancelar");
+
+            try (ClassicHttpResponse response = httpClient.executeOpen(null, request, null)) {
+                validateStatusCode(response.getCode(), HttpStatus.SC_NO_CONTENT, encuestaId);
+            }
+        } catch (IOException | InputValidationException | ClientFechaFinInvalidaException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public List<ClientEncuestaDto> findEncuestas(String palabraClave, boolean soloFuturas) {
+        throw new UnsupportedOperationException("Not supported yet.");
+    }
+
+    @Override
+    public ClientEncuestaDto findEncuesta(Long encuestaId) throws InstanceNotFoundException {
+        throw new UnsupportedOperationException("Not supported yet.");
+    }
+
+    @Override
+    public void responderEncuesta(Long encuestaId, String emailEmpleado, boolean esPositiva)
+            throws InputValidationException, InstanceNotFoundException,
+            ClientEncuestaCanceladaException, ClientFechaDeRespuestaExpiradaException {
+        throw new UnsupportedOperationException("Not supported yet.");
+    }
+
+    @Override
+    public List<ClientRespuestaDto> getRespuestas(Long encuestaId, boolean soloPositivas)
+            throws InstanceNotFoundException {
+        throw new UnsupportedOperationException("Not supported yet.");
+    }
 }
