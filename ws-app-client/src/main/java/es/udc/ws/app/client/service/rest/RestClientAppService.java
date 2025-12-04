@@ -17,6 +17,7 @@ import es.udc.ws.util.exceptions.InstanceNotFoundException;
 import es.udc.ws.util.json.ObjectMapperFactory;
 import es.udc.ws.util.json.exceptions.ParsingException;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
+import org.apache.hc.client5.http.fluent.Request;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.ClassicHttpResponse;
@@ -26,15 +27,18 @@ import org.apache.hc.core5.http.io.entity.StringEntity;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.io.InputStream;
 import java.util.List;
 
 public class RestClientAppService implements ClientAppService {
 
-    private final String endpointAddress;
+    private final static String ENDPOINT_ADDRESS_PARAMETER = "RestClientAppService.endpointAddress";
+    private String endpointAddress;
 
     public RestClientAppService() {
-        endpointAddress = ConfigurationParametersManager.getParameter("ws-app-service.endpointAddress");
+        endpointAddress = ConfigurationParametersManager.getParameter(ENDPOINT_ADDRESS_PARAMETER);
     }
 
     private InputStream toInputStream(ClientEncuestaDto encuestaDto) {
@@ -105,7 +109,24 @@ public class RestClientAppService implements ClientAppService {
 
     @Override
     public List<ClientEncuestaDto> findEncuestas(String palabraClave, boolean soloFuturas) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        try {
+            // Construir URL con parámetros: /encuestas?palabraClave=...&soloFuturas=...
+            String url = getEndpointAddress() + "encuestas?soloFuturas=" + soloFuturas;
+            if (palabraClave != null && !palabraClave.isBlank()) {
+                url += "&palabraClave=" + URLEncoder.encode(palabraClave, StandardCharsets.UTF_8);
+            }
+
+            String json = Request.get(url)
+                    .execute()
+                    .returnContent()
+                    .asString();
+
+            return JsonToClientEncuestaDtoConversor.toClientEncuestaDtos(
+                    ObjectMapperFactory.instance().readTree(json));
+
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
@@ -125,4 +146,12 @@ public class RestClientAppService implements ClientAppService {
             throws InstanceNotFoundException {
         throw new UnsupportedOperationException("Not supported yet.");
     }
+
+    private synchronized String getEndpointAddress() {
+        if (endpointAddress == null) {
+            endpointAddress = ConfigurationParametersManager.getParameter(ENDPOINT_ADDRESS_PARAMETER);
+        }
+        return endpointAddress;
+    }
+
 }

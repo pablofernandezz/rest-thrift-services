@@ -26,7 +26,7 @@ public class JsonToClientEncuestaDtoConversor {
         }
     }
 
-    public static List<ClientEncuestaDto> toClientEncuestaDtos(InputStream jsonEncuestas) throws ParsingException {
+    public static List<ClientEncuestaDto> toClientEncuestaDtos(JsonNode jsonEncuestas) throws ParsingException {
         try {
             ObjectMapper objectMapper = ObjectMapperFactory.instance();
             JsonNode rootNode = objectMapper.readTree(jsonEncuestas);
