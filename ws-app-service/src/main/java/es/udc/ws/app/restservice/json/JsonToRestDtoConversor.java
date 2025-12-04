@@ -15,6 +15,11 @@ public class JsonToRestDtoConversor {
         return objectMapper.valueToTree(encuesta);
     }
 
+    public static ObjectNode toObjectNode(RestRespuestaDto respuesta) {
+        ObjectMapper objectMapper = ObjectMapperFactory.instance();
+        return objectMapper.valueToTree(respuesta);
+    }
+
     public static RestEncuestaDto toRestEncuestaDto(InputStream json) throws InputValidationException {
         try {
             ObjectMapper objectMapper = ObjectMapperFactory.instance();
