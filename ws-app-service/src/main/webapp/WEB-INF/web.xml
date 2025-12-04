@@ -22,4 +22,13 @@
         <url-pattern>/encuestas/*</url-pattern>
     </servlet-mapping>
 
+    <servlet>
+        <servlet-name>RespuestasServlet</servlet-name>
+        <servlet-class>es.udc.ws.app.restservice.servlets.RespuestasServlet</servlet-class>
+    </servlet>
+
+    <servlet-mapping>
+        <servlet-name>RespuestasServlet</servlet-name>
+        <url-pattern>/respuestas/*</url-pattern>
+    </servlet-mapping>
 </web-app>

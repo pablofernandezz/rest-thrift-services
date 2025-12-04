@@ -59,4 +59,8 @@ public class RestRespuestaDto {
     public void setFechaRespuesta(String fechaRespuesta) {
         this.fechaRespuesta = fechaRespuesta;
     }
+
+    public Long getEncuestaId() {
+        return 0L;
+    }
 }
