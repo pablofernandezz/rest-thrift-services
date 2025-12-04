@@ -1,5 +1,7 @@
 package es.udc.ws.app.client.service.dto;
 
+import java.time.LocalDateTime;
+
 public class ClientEncuestaDto {
 
     private Long encuestaId;
@@ -9,7 +11,7 @@ public class ClientEncuestaDto {
     private int respPositivas;
     private int respNegativas;
 
-    public ClientEncuestaDto() {
+    public ClientEncuestaDto(Long encuestaId, String arg, LocalDateTime fechaFin, boolean cancelado, int respPositivas, int respNegativas) {
     }
 
     public ClientEncuestaDto(Long encuestaId, String pregunta, String fechaFinalizacion, boolean cancelado, int respPositivas, int respNegativas) {
