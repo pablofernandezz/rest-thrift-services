@@ -3,6 +3,7 @@ package es.udc.ws.app.restservice.servlets;
 import es.udc.ws.app.model.appservice.AppServiceFactory;
 import es.udc.ws.app.model.appservice.exceptions.EncuestaCanceladaException;
 import es.udc.ws.app.model.appservice.exceptions.FechaDeRespuestaExpiradaException;
+import es.udc.ws.app.model.respuesta.Respuesta;
 import es.udc.ws.app.restservice.dto.RestRespuestaDto;
 import es.udc.ws.app.restservice.json.AppExceptionToJsonConversor;
 import es.udc.ws.app.restservice.json.JsonToRestDtoConversor;
@@ -14,12 +15,13 @@ import es.udc.ws.util.servlet.ServletUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.List;
 
 public class RespuestasServlet extends RestHttpServletTemplate {
 
     @Override
     protected void processPost(HttpServletRequest req, HttpServletResponse resp) throws IOException,
-            InputValidationException {
+            InputValidationException, InstanceNotFoundException {
 
         RestRespuestaDto respuestaDto = JsonToRestDtoConversor.toRestRespuestaDto(req.getInputStream());
 
@@ -35,14 +37,36 @@ public class RespuestasServlet extends RestHttpServletTemplate {
         } catch (FechaDeRespuestaExpiradaException e) {
             ServletUtils.writeServiceResponse(resp, HttpServletResponse.SC_CONFLICT,
                     AppExceptionToJsonConversor.toFechaDeRespuestaExpiradaException(e), null);
-        } catch (InstanceNotFoundException e) {
-            throw new RuntimeException(e);
         }
     }
 
     @Override
     protected void processGet(HttpServletRequest req, HttpServletResponse resp) throws IOException,
-            InputValidationException {
-        ServletUtils.writeServiceResponse(resp, HttpServletResponse.SC_NOT_IMPLEMENTED, null, null);
+            InputValidationException, InstanceNotFoundException {
+
+        String encuestaIdParam = req.getParameter("encuestaId");
+        String soloPositivasParam = req.getParameter("soloPositivas");
+
+        if (encuestaIdParam == null) {
+            throw new InputValidationException("Es obligatorio indicar el parámetro 'encuestaId'");
+        }
+
+        Long encuestaId;
+        try {
+            encuestaId = Long.valueOf(encuestaIdParam);
+        } catch (NumberFormatException e) {
+            throw new InputValidationException("El 'encuestaId' no es válido: " + encuestaIdParam);
+        }
+
+        boolean soloPositivas = Boolean.parseBoolean(soloPositivasParam);
+
+        List<Respuesta> respuestas = AppServiceFactory.getService().getRespuestas(encuestaId, soloPositivas);
+
+        // Convierte Modelo -> DTOs
+        List<RestRespuestaDto> respuestaDtos = JsonToRestDtoConversor.toRestRespuestaDtos(respuestas);
+
+        // Convierte DTOs -> JSON Array
+        ServletUtils.writeServiceResponse(resp, HttpServletResponse.SC_OK,
+                JsonToRestDtoConversor.toArrayNode(respuestaDtos), null);
     }
 }

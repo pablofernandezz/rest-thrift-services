@@ -1,12 +1,16 @@
 package es.udc.ws.app.restservice.json;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import es.udc.ws.app.model.respuesta.Respuesta;
 import es.udc.ws.app.restservice.dto.RestEncuestaDto;
 import es.udc.ws.app.restservice.dto.RestRespuestaDto;
 import es.udc.ws.util.exceptions.InputValidationException;
 import es.udc.ws.util.json.ObjectMapperFactory;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
 
 public class JsonToRestDtoConversor {
 
@@ -36,5 +40,29 @@ public class JsonToRestDtoConversor {
         } catch (Exception e) {
             throw new InputValidationException(e.getMessage());
         }
+    }
+
+
+    public static RestRespuestaDto toRestRespuestaDto(Respuesta respuesta) {
+        return new RestRespuestaDto(
+                respuesta.getIdRespuesta(),
+                respuesta.getIdEncuesta(),
+                respuesta.getEmailEmpleado(),
+                respuesta.isPositiva(),
+                respuesta.getFechaRespuesta() != null ? respuesta.getFechaRespuesta().toString() : null
+        );
+    }
+
+    public static List<RestRespuestaDto> toRestRespuestaDtos(List<Respuesta> respuestas) {
+        List<RestRespuestaDto> respuestaDtos = new ArrayList<>();
+        for (Respuesta r : respuestas) {
+            respuestaDtos.add(toRestRespuestaDto(r));
+        }
+        return respuestaDtos;
+    }
+
+    public static ArrayNode toArrayNode(List<RestRespuestaDto> respuestas) {
+        ObjectMapper objectMapper = ObjectMapperFactory.instance();
+        return objectMapper.valueToTree(respuestas);
     }
 }
