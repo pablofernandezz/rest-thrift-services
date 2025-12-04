@@ -26,11 +26,8 @@ public class JsonToClientEncuestaDtoConversor {
         }
     }
 
-    public static List<ClientEncuestaDto> toClientEncuestaDtos(JsonNode jsonEncuestas) throws ParsingException {
+    public static List<ClientEncuestaDto> toClientEncuestaDtos(JsonNode rootNode) throws ParsingException {
         try {
-            ObjectMapper objectMapper = ObjectMapperFactory.instance();
-            JsonNode rootNode = objectMapper.readTree(jsonEncuestas);
-
             List<ClientEncuestaDto> encuestaDtos = new ArrayList<>();
 
             if (rootNode.getNodeType() == JsonNodeType.ARRAY) {

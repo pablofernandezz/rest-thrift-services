@@ -11,7 +11,13 @@ public class ClientEncuestaDto {
     private int respPositivas;
     private int respNegativas;
 
-    public ClientEncuestaDto(Long encuestaId, String arg, LocalDateTime fechaFin, boolean cancelado, int respPositivas, int respNegativas) {
+    public ClientEncuestaDto(Long encuestaId, String pregunta, LocalDateTime fechaFin, boolean cancelado, int respPositivas, int respNegativas) {
+        this.encuestaId = encuestaId;
+        this.pregunta = pregunta;
+        this.fechaFinalizacion = (fechaFin != null) ? fechaFin.toString() : null;
+        this.cancelado = cancelado;
+        this.respPositivas = respPositivas;
+        this.respNegativas = respNegativas;
     }
 
     public ClientEncuestaDto(Long encuestaId, String pregunta, String fechaFinalizacion, boolean cancelado, int respPositivas, int respNegativas) {
