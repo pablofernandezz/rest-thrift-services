@@ -49,7 +49,7 @@ public class JsonToClientEncuestaDtoConversor {
         }
     }
 
-    private static ClientEncuestaDto toClientEncuestaDto(JsonNode encuestaNode) {
+    public static ClientEncuestaDto toClientEncuestaDto(JsonNode encuestaNode) {
         Long encuestaId = encuestaNode.get("encuestaId").asLong();
         String pregunta = encuestaNode.get("pregunta").asText();
         String fechaFinalizacion = encuestaNode.get("fechaFinalizacion").asText();

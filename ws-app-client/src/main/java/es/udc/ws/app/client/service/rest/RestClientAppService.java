@@ -131,7 +131,19 @@ public class RestClientAppService implements ClientAppService {
 
     @Override
     public ClientEncuestaDto findEncuesta(Long encuestaId) throws InstanceNotFoundException {
-        throw new UnsupportedOperationException("Not supported yet.");
+        try {
+            // GET /encuestas/{id}
+            String json = Request.get(getEndpointAddress() + "encuestas/" + encuestaId)
+                    .execute()
+                    .returnContent()
+                    .asString();
+
+            return JsonToClientEncuestaDtoConversor.toClientEncuestaDto(
+                    ObjectMapperFactory.instance().readTree(json));
+
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
@@ -153,5 +165,4 @@ public class RestClientAppService implements ClientAppService {
         }
         return endpointAddress;
     }
-
 }

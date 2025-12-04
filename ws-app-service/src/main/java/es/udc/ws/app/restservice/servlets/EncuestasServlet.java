@@ -78,5 +78,20 @@ public class EncuestasServlet extends RestHttpServletTemplate {
             ServletUtils.writeServiceResponse(resp, HttpServletResponse.SC_OK, jsonNode, null);
             return;
         }
+        // caso 2: buscar una encuesta por ID (F3) -> GET /encuestas/{id}
+        // Obtenemos el ID de la URL
+        String idAsString = path.substring(1);
+        Long encuestaId;
+        try {
+            encuestaId = Long.valueOf(idAsString);
+        } catch (NumberFormatException ex) {
+            throw new InputValidationException("Invalid Request: " + "invalid encuesta id '" + idAsString + "'");
+        }
+
+        Encuesta encuesta = AppServiceFactory.getService().findEncuesta(encuestaId);
+        RestEncuestaDto encuestaDto = EncuestaToRestEncuestaDtoConversor.toRestEncuestaDto(encuesta);
+
+        JsonNode jsonNode = ObjectMapperFactory.instance().valueToTree(encuestaDto);
+        ServletUtils.writeServiceResponse(resp, HttpServletResponse.SC_OK, jsonNode, null);
     }
 }
