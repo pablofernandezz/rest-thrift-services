@@ -65,3 +65,34 @@ El formato requerido para los mensajes de commit en este proyecto es:
 
 [FUNC-1] Corrección AppServiceTest y FechaDeRespuestaExpiradaException.
 
+## Detalle del Error 2
+
+* **ID del Commit:** 8e314150fd81225a6a7f76c25b5ace829b49d1ea
+* **Mensaje Incorrecto:** [F4] Corrección creación RespuestasServlet y funcionalidad Responder
+* **Problema:** El prefijo del mensaje ([F4]) es incorrecto y no sigue el estándar establecido.
+
+## Formato Correcto 2
+
+El formato requerido para los mensajes de commit en este proyecto es:
+
+[FUNC-X] Descripción breve del cambio
+
+**Cómo debería haber sido el mensaje:**
+
+[FUNC-4] Corrección creación RespuestasServlet y funcionalidad Responder
+
+## Detalle del Error 3
+
+* **ID del Commit:** 5fe883659c53d33f6930d0ba8c1f2afff65943c1
+* **Mensaje Incorrecto:** Merge branch 'master' of github.com:GEI-ISD-614G010232526/isd-005
+* **Problema:** El mensaje es incorrecto y no sigue el estándar establecido.
+
+## Formato Correcto 3
+
+El formato requerido para los mensajes de commit en este proyecto es:
+
+[VARIOS] Descripción breve del cambio
+
+**Cómo debería haber sido el mensaje:**
+
+[VARIOS] Fusión de cambios de la rama master
