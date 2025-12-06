@@ -12,6 +12,7 @@ import es.udc.ws.app.client.service.exceptions.ClientEncuestaYaExpiradaException
 import es.udc.ws.app.client.service.exceptions.ClientFechaDeRespuestaExpiradaException;
 import es.udc.ws.app.client.service.exceptions.ClientFechaFinInvalidaException;
 import es.udc.ws.app.client.service.rest.json.JsonToClientEncuestaDtoConversor;
+import es.udc.ws.app.client.service.rest.json.JsonToClientRespuestaDtoConversor;
 import es.udc.ws.util.configuration.ConfigurationParametersManager;
 import es.udc.ws.util.exceptions.InputValidationException;
 import es.udc.ws.util.exceptions.InstanceNotFoundException;
@@ -208,7 +209,25 @@ public class RestClientAppService implements ClientAppService {
     @Override
     public List<ClientRespuestaDto> getRespuestas(Long encuestaId, boolean soloPositivas)
             throws InstanceNotFoundException {
-        throw new UnsupportedOperationException("Not supported yet.");
+        try {
+            String url = getEndpointAddress() + "respuestas?encuestaId=" + encuestaId + "&soloPositivas=" + soloPositivas;
+
+            String json = Request.get(url)
+                    .execute()
+                    .returnContent()
+                    .asString();
+
+            return JsonToClientRespuestaDtoConversor.toClientRespuestaDtos(
+                    new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)));
+
+        } catch (HttpResponseException e) {
+            if (e.getStatusCode() == HttpStatus.SC_NOT_FOUND) {
+                throw new InstanceNotFoundException(encuestaId, "Encuesta");
+            }
+            throw new RuntimeException(e);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
     private synchronized String getEndpointAddress() {
