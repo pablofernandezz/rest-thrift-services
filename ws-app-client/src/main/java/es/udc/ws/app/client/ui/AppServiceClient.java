@@ -9,6 +9,7 @@ import es.udc.ws.util.exceptions.InstanceNotFoundException;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
+import java.util.List;
 
 public class AppServiceClient {
 
@@ -42,6 +43,29 @@ public class AppServiceClient {
                 e.printStackTrace(System.err);
             }
 
+        } else if ("-findEncuestas".equalsIgnoreCase(args[0])) {
+            // [FUNC-2] buscar encuestas
+            // Uso: -findEncuestas [palabraClave]
+            if (args.length < 1) {
+                printUsageAndExit();
+            }
+            // si hay 2 argumentos, el segundo es la palabra clave, sii no, es "".
+            String palabraClave = (args.length > 1) ? args[1] : "";
+
+            boolean soloFuturas = true;
+
+            try {
+                List<ClientEncuestaDto> encuestas = clientService.findEncuestas(palabraClave, soloFuturas);
+                System.out.println("Encontradas " + encuestas.size() + " encuestas:");
+                for (ClientEncuestaDto encuesta : encuestas) {
+                    System.out.println("Id: " + encuesta.getEncuestaId() +
+                            ", Pregunta: " + encuesta.getPregunta() +
+                            ", Fin: " + encuesta.getFechaFinalizacion() +
+                            ", Cancelada: " + encuesta.isCancelado());
+                }
+            } catch (Exception e) {
+                e.printStackTrace(System.err);
+            }
         } else if ("-findEncuesta".equalsIgnoreCase(args[0])) {
             validateArgs(args, 2, new int[]{1});
 
@@ -55,7 +79,6 @@ public class AppServiceClient {
                 System.out.println("  Pregunta: " + encuesta.getPregunta());
                 System.out.println("  Fecha Fin: " + encuesta.getFechaFinalizacion());
                 System.out.println("  Cancelada: " + encuesta.isCancelado());
-                // Nota: Según enunciado, en F3 mostramos totales, no desglose positivo/negativo
                 System.out.println("  Total Respuestas: " + (encuesta.getRespuestasPositivas() + encuesta.getRespuestasNegativas()));
                 System.out.println("  Respuestas Positivas: " + encuesta.getRespuestasPositivas());
 
@@ -94,6 +117,7 @@ public class AppServiceClient {
     public static void printUsage() {
         System.err.println("Uso del programa:\n" +
                 "    -addEncuesta <pregunta> <fechaFin (YYYY-MM-DDTHH:MM:SS)>\n" +
+                "    -findEncuestas [palabraClave]\n" +
                 "    -findEncuesta <idEncuesta>\n");
     }
 }
