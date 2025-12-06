@@ -1,6 +1,7 @@
 package es.udc.ws.app.client.service.rest;
 
 import com.fasterxml.jackson.core.util.DefaultPrettyPrinter;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import es.udc.ws.app.client.service.ClientAppService;
 import es.udc.ws.app.client.service.dto.ClientEncuestaDto;
@@ -16,6 +17,7 @@ import es.udc.ws.util.exceptions.InputValidationException;
 import es.udc.ws.util.exceptions.InstanceNotFoundException;
 import es.udc.ws.util.json.ObjectMapperFactory;
 import es.udc.ws.util.json.exceptions.ParsingException;
+import org.apache.hc.client5.http.HttpResponseException;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.fluent.Request;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
@@ -24,13 +26,13 @@ import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.HttpStatus;
 import org.apache.hc.core5.http.io.entity.StringEntity;
-import org.apache.hc.client5.http.HttpResponseException;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.io.InputStream;
 import java.util.List;
 
 public class RestClientAppService implements ClientAppService {
@@ -47,7 +49,18 @@ public class RestClientAppService implements ClientAppService {
             ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
             ObjectMapper objectMapper = ObjectMapperFactory.instance();
             objectMapper.writer(new DefaultPrettyPrinter()).writeValue(outputStream, encuestaDto);
-            return new java.io.ByteArrayInputStream(outputStream.toByteArray());
+            return new ByteArrayInputStream(outputStream.toByteArray());
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private InputStream toInputStream(ClientRespuestaDto respuestaDto) {
+        try {
+            ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+            ObjectMapper objectMapper = ObjectMapperFactory.instance();
+            objectMapper.writer(new DefaultPrettyPrinter()).writeValue(outputStream, respuestaDto);
+            return new ByteArrayInputStream(outputStream.toByteArray());
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -80,7 +93,7 @@ public class RestClientAppService implements ClientAppService {
     @Override
     public Long addEncuesta(ClientEncuestaDto encuesta) throws InputValidationException, ClientFechaFinInvalidaException {
         try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
-            HttpPost request = new HttpPost(endpointAddress + "encuestas");
+            HttpPost request = new HttpPost(getEndpointAddress() + "encuestas");
             request.setEntity(new StringEntity(
                     new String(toInputStream(encuesta).readAllBytes()),
                     ContentType.APPLICATION_JSON));
@@ -98,7 +111,7 @@ public class RestClientAppService implements ClientAppService {
     public void cancelarEncuesta(Long encuestaId) throws InstanceNotFoundException,
             ClientEncuestaYaCanceladaException, ClientEncuestaYaExpiradaException {
         try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
-            HttpPost request = new HttpPost(endpointAddress + "encuestas/" + encuestaId + "/cancelar");
+            HttpPost request = new HttpPost(getEndpointAddress() + "encuestas/" + encuestaId + "/cancelar");
 
             try (ClassicHttpResponse response = httpClient.executeOpen(null, request, null)) {
                 validateStatusCode(response.getCode(), HttpStatus.SC_NO_CONTENT, encuestaId);
@@ -111,7 +124,6 @@ public class RestClientAppService implements ClientAppService {
     @Override
     public List<ClientEncuestaDto> findEncuestas(String palabraClave, boolean soloFuturas) {
         try {
-            // Construir URL con parámetros: /encuestas?palabraClave=...&soloFuturas=...
             String url = getEndpointAddress() + "encuestas?soloFuturas=" + soloFuturas;
             if (palabraClave != null && !palabraClave.isBlank()) {
                 url += "&palabraClave=" + URLEncoder.encode(palabraClave, StandardCharsets.UTF_8);
@@ -133,7 +145,6 @@ public class RestClientAppService implements ClientAppService {
     @Override
     public ClientEncuestaDto findEncuesta(Long encuestaId) throws InstanceNotFoundException {
         try {
-            // GET /encuestas/{id}
             String json = Request.get(getEndpointAddress() + "encuestas/" + encuestaId)
                     .execute()
                     .returnContent()
@@ -156,7 +167,42 @@ public class RestClientAppService implements ClientAppService {
     public void responderEncuesta(Long encuestaId, String emailEmpleado, boolean esPositiva)
             throws InputValidationException, InstanceNotFoundException,
             ClientEncuestaCanceladaException, ClientFechaDeRespuestaExpiradaException {
-        throw new UnsupportedOperationException("Not supported yet.");
+        try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
+            HttpPost request = new HttpPost(getEndpointAddress() + "respuestas");
+            ClientRespuestaDto respuestaDto = new ClientRespuestaDto(null, encuestaId, emailEmpleado, esPositiva);
+            request.setEntity(new StringEntity(
+                    new String(toInputStream(respuestaDto).readAllBytes()),
+                    ContentType.APPLICATION_JSON));
+
+            try (ClassicHttpResponse response = httpClient.executeOpen(null, request, null)) {
+                if (response.getCode() == HttpStatus.SC_NO_CONTENT) {
+                    return;
+                }
+
+                InputStream content = response.getEntity().getContent();
+                ObjectMapper mapper = ObjectMapperFactory.instance();
+                JsonNode node = null;
+                try {
+                    node = mapper.readTree(content);
+                } catch(Exception e) {}
+
+                switch (response.getCode()) {
+                    case HttpStatus.SC_BAD_REQUEST:
+                        throw new InputValidationException(node != null && node.has("message") ? node.get("message").asText() : "Invalid Request");
+                    case HttpStatus.SC_NOT_FOUND:
+                        throw new InstanceNotFoundException(encuestaId, "Encuesta");
+                    case HttpStatus.SC_FORBIDDEN:
+                        throw new ClientEncuestaCanceladaException(encuestaId);
+                    case HttpStatus.SC_CONFLICT:
+                        String fechaFin = (node != null && node.has("fechaFin")) ? node.get("fechaFin").asText() : null;
+                        throw new ClientFechaDeRespuestaExpiradaException(encuestaId, fechaFin);
+                    default:
+                        throw new RuntimeException("HTTP error; status code = " + response.getCode());
+                }
+            }
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
