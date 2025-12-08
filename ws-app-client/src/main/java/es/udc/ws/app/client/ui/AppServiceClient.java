@@ -3,6 +3,8 @@ package es.udc.ws.app.client.ui;
 import es.udc.ws.app.client.service.ClientAppService;
 import es.udc.ws.app.client.service.ClientAppServiceFactory;
 import es.udc.ws.app.client.service.dto.ClientEncuestaDto;
+import es.udc.ws.app.client.service.exceptions.ClientEncuestaCanceladaException;
+import es.udc.ws.app.client.service.exceptions.ClientFechaDeRespuestaExpiradaException;
 import es.udc.ws.app.client.service.exceptions.ClientFechaFinInvalidaException;
 import es.udc.ws.util.exceptions.InputValidationException;
 import es.udc.ws.util.exceptions.InstanceNotFoundException;
@@ -86,6 +88,27 @@ public class AppServiceClient {
                 System.err.println("Error: No se ha encontrado ninguna encuesta con el ID " + args[1]);
             } catch (NumberFormatException e) {
                 System.err.println("Error: El ID de la encuesta debe ser un número entero.");
+            } catch (Exception e) {
+                e.printStackTrace(System.err);
+            }
+
+        } else if ("-responderEncuesta".equalsIgnoreCase(args[0])) {
+            // [FUNC-4] Responder Encuesta
+            // Uso: -responderEncuesta <idEncuesta> <email> <esPositiva>
+            validateArgs(args, 4, new int[]{1});
+
+            try {
+                Long idEncuesta = Long.parseLong(args[1]);
+                String email = args[2];
+                boolean esPositiva = Boolean.parseBoolean(args[3]);
+
+                clientService.responderEncuesta(idEncuesta, email, esPositiva);
+
+                System.out.println("Encuesta " + idEncuesta + " respondida correctamente.");
+
+            } catch (InputValidationException | InstanceNotFoundException |
+                     ClientEncuestaCanceladaException | ClientFechaDeRespuestaExpiradaException e) {
+                System.err.println("Error al responder: " + e.getMessage());
             } catch (Exception e) {
                 e.printStackTrace(System.err);
             }
