@@ -3,9 +3,7 @@ package es.udc.ws.app.client.ui;
 import es.udc.ws.app.client.service.ClientAppService;
 import es.udc.ws.app.client.service.ClientAppServiceFactory;
 import es.udc.ws.app.client.service.dto.ClientEncuestaDto;
-import es.udc.ws.app.client.service.exceptions.ClientEncuestaCanceladaException;
-import es.udc.ws.app.client.service.exceptions.ClientFechaDeRespuestaExpiradaException;
-import es.udc.ws.app.client.service.exceptions.ClientFechaFinInvalidaException;
+import es.udc.ws.app.client.service.exceptions.*;
 import es.udc.ws.util.exceptions.InputValidationException;
 import es.udc.ws.util.exceptions.InstanceNotFoundException;
 
@@ -109,6 +107,24 @@ public class AppServiceClient {
             } catch (InputValidationException | InstanceNotFoundException |
                      ClientEncuestaCanceladaException | ClientFechaDeRespuestaExpiradaException e) {
                 System.err.println("Error al responder: " + e.getMessage());
+            } catch (Exception e) {
+                e.printStackTrace(System.err);
+            }
+
+        } else if ("-cancelarEncuesta".equalsIgnoreCase(args[0])) {
+            // [FUNC-5] Cancelar Encuesta
+            // Uso: -cancelarEncuesta <idEncuesta>
+            validateArgs(args, 2, new int[]{1});
+
+            try {
+                Long idEncuesta = Long.parseLong(args[1]);
+                clientService.cancelarEncuesta(idEncuesta);
+
+                System.out.println("Encuesta " + idEncuesta + " cancelada exitosamente.");
+
+            } catch (InstanceNotFoundException | ClientEncuestaYaCanceladaException |
+                     ClientEncuestaYaExpiradaException e) {
+                System.err.println("Error al cancelar: " + e.getMessage());
             } catch (Exception e) {
                 e.printStackTrace(System.err);
             }
