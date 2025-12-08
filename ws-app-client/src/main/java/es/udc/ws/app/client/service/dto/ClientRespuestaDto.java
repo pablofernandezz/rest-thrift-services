@@ -1,24 +1,20 @@
 package es.udc.ws.app.client.service.dto;
 
-import java.time.LocalDateTime;
-
 public class ClientRespuestaDto {
 
     private Long idRespuesta;
     private Long idEncuesta;
     private String emailEmpleado;
     private boolean positiva;
-    private LocalDateTime fechaRespuesta;
 
     public ClientRespuestaDto() {
     }
 
-    public ClientRespuestaDto(Long idRespuesta, Long idEncuesta, String emailEmpleado, boolean positiva, LocalDateTime fechaRespuesta) {
+    public ClientRespuestaDto(Long idRespuesta, Long idEncuesta, String emailEmpleado, boolean positiva) {
         this.idRespuesta = idRespuesta;
         this.idEncuesta = idEncuesta;
         this.emailEmpleado = emailEmpleado;
         this.positiva = positiva;
-        this.fechaRespuesta = fechaRespuesta;
     }
 
     public Long getIdRespuesta() {
@@ -53,17 +49,9 @@ public class ClientRespuestaDto {
         this.positiva = positiva;
     }
 
-    public LocalDateTime getFechaRespuesta() {
-        return fechaRespuesta;
-    }
-
-    public void setFechaRespuesta(LocalDateTime fechaRespuesta) {
-        this.fechaRespuesta = fechaRespuesta;
-    }
-
     @Override
     public String toString() {
         return "ClientRespuestaDto [idRespuesta=" + idRespuesta + ", idEncuesta=" + idEncuesta + ", emailEmpleado="
-                + emailEmpleado + ", positiva=" + positiva + ", fechaRespuesta=" + fechaRespuesta + "]";
+                + emailEmpleado + ", positiva=" + positiva + "]";
     }
 }
