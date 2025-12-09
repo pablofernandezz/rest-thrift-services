@@ -170,7 +170,10 @@ public class RestClientAppService implements ClientAppService {
             ClientEncuestaCanceladaException, ClientFechaDeRespuestaExpiradaException {
         try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
             HttpPost request = new HttpPost(getEndpointAddress() + "respuestas");
-            ClientRespuestaDto respuestaDto = new ClientRespuestaDto(null, encuestaId, emailEmpleado, esPositiva);
+
+            // CORRECCIÓN: Se añade 'null' como quinto argumento (fechaRespuesta)
+            ClientRespuestaDto respuestaDto = new ClientRespuestaDto(null, encuestaId, emailEmpleado, esPositiva, null);
+
             request.setEntity(new StringEntity(
                     new String(toInputStream(respuestaDto).readAllBytes()),
                     ContentType.APPLICATION_JSON));

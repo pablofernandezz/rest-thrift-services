@@ -3,6 +3,7 @@ package es.udc.ws.app.client.ui;
 import es.udc.ws.app.client.service.ClientAppService;
 import es.udc.ws.app.client.service.ClientAppServiceFactory;
 import es.udc.ws.app.client.service.dto.ClientEncuestaDto;
+import es.udc.ws.app.client.service.dto.ClientRespuestaDto;
 import es.udc.ws.app.client.service.exceptions.*;
 import es.udc.ws.util.exceptions.InputValidationException;
 import es.udc.ws.util.exceptions.InstanceNotFoundException;
@@ -24,9 +25,6 @@ public class AppServiceClient {
         if ("-addEncuesta".equalsIgnoreCase(args[0])) {
             validateArgs(args, 3, new int[]{});
 
-            // [FUNC-1] Crear Encuesta
-            // args[1] = pregunta
-            // args[2] = fechaFin (formato ISO-8601, ej: 2025-12-31T23:59:00)
             try {
                 LocalDateTime fechaFin = LocalDateTime.parse(args[2]);
                 ClientEncuestaDto encuestaDto = new ClientEncuestaDto(null, args[1], fechaFin, false, 0, 0);
@@ -44,12 +42,9 @@ public class AppServiceClient {
             }
 
         } else if ("-findEncuestas".equalsIgnoreCase(args[0])) {
-            // [FUNC-2] buscar encuestas
-            // Uso: -findEncuestas [palabraClave]
             if (args.length < 1) {
                 printUsageAndExit();
             }
-            // si hay 2 argumentos, el segundo es la palabra clave, sii no, es "".
             String palabraClave = (args.length > 1) ? args[1] : "";
 
             boolean soloFuturas = true;
@@ -69,8 +64,6 @@ public class AppServiceClient {
         } else if ("-findEncuesta".equalsIgnoreCase(args[0])) {
             validateArgs(args, 2, new int[]{1});
 
-            // [FUNC-3] Buscar Encuesta por ID
-            // args[1] = idEncuesta
             try {
                 Long id = Long.parseLong(args[1]);
                 ClientEncuestaDto encuesta = clientService.findEncuesta(id);
@@ -91,8 +84,6 @@ public class AppServiceClient {
             }
 
         } else if ("-responderEncuesta".equalsIgnoreCase(args[0])) {
-            // [FUNC-4] Responder Encuesta
-            // Uso: -responderEncuesta <idEncuesta> <email> <esPositiva>
             validateArgs(args, 4, new int[]{1});
 
             try {
@@ -112,8 +103,6 @@ public class AppServiceClient {
             }
 
         } else if ("-cancelarEncuesta".equalsIgnoreCase(args[0])) {
-            // [FUNC-5] Cancelar Encuesta
-            // Uso: -cancelarEncuesta <idEncuesta>
             validateArgs(args, 2, new int[]{1});
 
             try {
@@ -125,6 +114,28 @@ public class AppServiceClient {
             } catch (InstanceNotFoundException | ClientEncuestaYaCanceladaException |
                      ClientEncuestaYaExpiradaException e) {
                 System.err.println("Error al cancelar: " + e.getMessage());
+            } catch (Exception e) {
+                e.printStackTrace(System.err);
+            }
+
+        } else if ("-getRespuestas".equalsIgnoreCase(args[0])) {
+            validateArgs(args, 3, new int[]{1});
+
+            try {
+                Long idEncuesta = Long.parseLong(args[1]);
+                boolean soloPositivas = Boolean.parseBoolean(args[2]);
+
+                List<ClientRespuestaDto> respuestas = clientService.getRespuestas(idEncuesta, soloPositivas);
+
+                System.out.println("Encontradas " + respuestas.size() + " respuestas para la encuesta " + idEncuesta + ":");
+                for (ClientRespuestaDto r : respuestas) {
+                    System.out.println("  - [" + r.getFechaRespuesta() + "] " +
+                            r.getEmailEmpleado() + ": " +
+                            (r.isPositiva() ? "POSITIVA" : "NEGATIVA"));
+                }
+
+            } catch (InstanceNotFoundException e) {
+                System.err.println("Error: " + e.getMessage());
             } catch (Exception e) {
                 e.printStackTrace(System.err);
             }
@@ -159,6 +170,7 @@ public class AppServiceClient {
                 "    -findEncuesta <idEncuesta>\n" +
                 "    -findEncuestas [palabraClave]\n" +
                 "    -responderEncuesta <idEncuesta> <email> <esPositiva>\n" +
-                "    -cancelarEncuesta <idEncuesta>\n");
+                "    -cancelarEncuesta <idEncuesta>\n" +
+                "    -getRespuestas <idEncuesta> <soloPositivas>\n");
     }
 }

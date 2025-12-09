@@ -1,6 +1,7 @@
 package es.udc.ws.app.client.service.rest.json;
 
 import java.io.InputStream;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -55,6 +56,12 @@ public class JsonToClientRespuestaDtoConversor {
         String emailEmpleado = respuestaNode.get("emailEmpleado").asText();
         boolean positiva = respuestaNode.get("positiva").asBoolean();
 
-        return new ClientRespuestaDto(idRespuesta, idEncuesta, emailEmpleado, positiva);
+        String fechaRespuestaStr = respuestaNode.get("fechaRespuesta").asText();
+        LocalDateTime fechaRespuesta = null;
+        if (fechaRespuestaStr != null) {
+            fechaRespuesta = LocalDateTime.parse(fechaRespuestaStr);
+        }
+
+        return new ClientRespuestaDto(idRespuesta, idEncuesta, emailEmpleado, positiva, fechaRespuesta);
     }
 }
