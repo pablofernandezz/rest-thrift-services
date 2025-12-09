@@ -26,7 +26,7 @@ public class RespuestasServlet extends RestHttpServletTemplate {
         RestRespuestaDto respuestaDto = JsonToRestDtoConversor.toRestRespuestaDto(req.getInputStream());
 
         try {
-            AppServiceFactory.getService().responderEncuesta(respuestaDto.getEncuestaId(),
+            AppServiceFactory.getService().responderEncuesta(respuestaDto.getIdEncuesta(),
                     respuestaDto.getEmailEmpleado(), respuestaDto.isPositiva());
 
             ServletUtils.writeServiceResponse(resp, HttpServletResponse.SC_NO_CONTENT, null, null);
