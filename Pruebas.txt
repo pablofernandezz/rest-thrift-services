@@ -1,0 +1,114 @@
+# -------------------------------------------------------------------------
+# PRUEBAS - ITERACIÓN 2
+# Ejecutar desde el directorio: ws-app-client
+# Nota: Los comandos se han adaptado a la implementación del código
+# -------------------------------------------------------------------------
+
+# 1. Añadir encuesta:
+# -addEncuesta <pregunta> <fechaFin>
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-addEncuesta '¿Usas el servicio de comedor?' '2026-08-01T00:00:00'"
+# // ID=1 creada
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-addEncuesta '¿Son útiles los cursos de formación?' '2026-09-01T00:00:00'"
+# // ID=2 creada
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-addEncuesta '¿Usas el servicio de biblioteca?' '2026-12-01T00:00:00'"
+# // ID=3 creada
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-addEncuesta '¿Vas a asistir a la cena de Navidad?' '2026-12-01T00:00:00'"
+# // ID=4 creada
+
+# Pruebas de error en creación
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-addEncuesta ' ' '2026-10-01T21:00:00'"
+# // Falla (pregunta inválida)
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-addEncuesta '¿Estás satisfecho con tu trabajo?' '2025-08-01T21:00:00'"
+# // Falla (fecha inválida/pasada)
+
+
+# 2. Responder a una encuesta:
+# -responderEncuesta <idEncuesta> <email> <esPositiva>
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-responderEncuesta 1 'user1@udc.es' true"
+# // ansId=1 creada
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-responderEncuesta 1 'user2@udc.es' false"
+# // ansId=2 creada
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-responderEncuesta 3 'user1@udc.es' false"
+# // ansId=3 creada
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-responderEncuesta 3 'user3@udc.es' true"
+# // ansId=4 creada
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-responderEncuesta 3 'user3@udc.es' false"
+# // ansId=4 actualizada
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-responderEncuesta 9 'user1@udc.es' true"
+# // Falla (encuesta no existe)
+
+
+# 3. Modificación manual de fecha (SQL)
+# [PASO NECESARIO PARA TENER UNA ENCUESTA YA FINALIZADA]
+# Ejecutar la siguiente sentencia en la base de datos 'ws':
+# UPDATE Encuesta SET fechaFinalizacion = '2025-09-01 10:00:00' WHERE encuestaId = 2;
+
+
+# 4. Responder a una encuesta con fecha de finalización pasada:
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-responderEncuesta 2 'user1@udc.es' true"
+# // Falla (fuera de plazo)
+
+
+# 5. Cancelar una encuesta:
+# -cancelarEncuesta <idEncuesta>
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-cancelarEncuesta 4"
+# // surveyId=4 cancelada
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-cancelarEncuesta 4"
+# // Falla (encuesta ya cancelada)
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-cancelarEncuesta 2"
+# // Falla (fuera de plazo)
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-cancelarEncuesta 9"
+# // Falla (encuesta no existe)
+
+
+# 6. Responder a una encuesta cancelada:
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-responderEncuesta 4 'user4@udc.es' true"
+# // Falla (encuesta cancelada)
+
+
+# 7. Buscar encuestas por palabra clave (futuras):
+# -findEncuestas <keyword>
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-findEncuestas 'servicio'"
+# // Devuelve encuestas con id 1 y 3
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-findEncuestas 'cena'"
+# // Devuelve encuesta con id 4 (aunque esté cancelada, si es futura aparece con estado cancelado)
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-findEncuestas"
+# // Devuelve encuestas con id 1, 3 y 4 (La 2 no sale porque su fecha ya pasó tras el update SQL)
+
+
+# 8. Buscar encuesta por identificador:
+# -findEncuesta <idEncuesta>
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-findEncuesta 2"
+# // Muestra datos de la encuesta 2 (fecha pasada)
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-findEncuesta 9"
+# // Falla (encuesta no existe)
+
+
+# 9. Buscar respuestas de una encuesta:
+# -getRespuestas <idEncuesta> <soloPositivas>
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-getRespuestas 1 false"
+# // Devuelve respuestas con id 1 y 2
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-getRespuestas 1 true"
+# // Devuelve respuestas con id 1
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-getRespuestas 2 false"
+# // Devuelve lista vacía
+
+mvn exec:java -Dexec.mainClass="es.udc.ws.app.client.ui.AppServiceClient" -Dexec.args="-getRespuestas 9 false"
+# // Falla (encuesta no existe)
