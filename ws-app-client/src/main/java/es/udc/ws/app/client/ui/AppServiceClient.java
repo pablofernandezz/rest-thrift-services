@@ -38,7 +38,7 @@ public class AppServiceClient {
                 System.out.println("Encuesta creada con éxito. ID: " + id);
 
             } catch (DateTimeParseException e) {
-                System.err.println("Error: La fecha debe cumplir el formato ISO-8601 (ej: 2025-12-31T23:59:00)");
+                System.err.println("Error: La fecha debe cumplir el formato ISO-8601 (ej: 2026-12-31T23:59:00)");
             } catch (InputValidationException | ClientFechaFinInvalidaException e) {
                 System.err.println("Error al crear la encuesta: " + e.getMessage());
             } catch (Exception e) {
@@ -98,8 +98,9 @@ public class AppServiceClient {
 
                 System.out.println("Encuesta " + idEncuesta + " respondida correctamente. ID Respuesta: " + respuesta.getIdRespuesta());
 
-            } catch (InputValidationException | InstanceNotFoundException |
-                     ClientEncuestaCanceladaException | ClientFechaDeRespuestaExpiradaException e) {
+            } catch (InstanceNotFoundException e) {
+                System.err.println("Error al responder: La encuesta con id '" + args[1] + "' no existe.");
+            } catch (InputValidationException | ClientEncuestaCanceladaException | ClientFechaDeRespuestaExpiradaException e) {
                 System.err.println("Error al responder: " + e.getMessage());
             } catch (Exception e) {
                 e.printStackTrace(System.err);
@@ -114,8 +115,9 @@ public class AppServiceClient {
 
                 System.out.println("Encuesta " + idEncuesta + " cancelada exitosamente.");
 
-            } catch (InstanceNotFoundException | ClientEncuestaYaCanceladaException |
-                     ClientEncuestaYaExpiradaException e) {
+            } catch (InstanceNotFoundException e) {
+                System.err.println("Error al cancelar: La encuesta con id '" + args[1] + "' no existe.");
+            } catch (ClientEncuestaYaCanceladaException | ClientEncuestaYaExpiradaException e) {
                 System.err.println("Error al cancelar: " + e.getMessage());
             } catch (Exception e) {
                 e.printStackTrace(System.err);
@@ -139,7 +141,7 @@ public class AppServiceClient {
                 }
 
             } catch (InstanceNotFoundException e) {
-                System.err.println("Error: " + e.getMessage());
+                System.err.println("Error: La encuesta con id '" + args[1] + "' no existe.");
             } catch (Exception e) {
                 e.printStackTrace(System.err);
             }

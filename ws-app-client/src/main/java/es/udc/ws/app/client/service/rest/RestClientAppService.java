@@ -67,30 +67,6 @@ public class RestClientAppService implements ClientAppService {
         }
     }
 
-    private void validateStatusCode(int statusCode, int expectedStatusCode, Long encuestaId)
-            throws InputValidationException, InstanceNotFoundException, ClientFechaFinInvalidaException,
-            ClientEncuestaYaCanceladaException, ClientEncuestaYaExpiradaException {
-
-        if (statusCode == expectedStatusCode) {
-            return;
-        }
-
-        switch (statusCode) {
-            case HttpStatus.SC_BAD_REQUEST:
-                throw new InputValidationException("Invalid Request");
-            case HttpStatus.SC_NOT_FOUND:
-                throw new InstanceNotFoundException(encuestaId, "Encuesta");
-            case HttpStatus.SC_GONE:
-                throw new ClientFechaFinInvalidaException("Fecha fin invalida");
-            case HttpStatus.SC_FORBIDDEN:
-                throw new ClientEncuestaYaCanceladaException(encuestaId);
-            case HttpStatus.SC_CONFLICT:
-                throw new ClientEncuestaYaExpiradaException(encuestaId);
-            default:
-                throw new RuntimeException("HTTP error; status code = " + statusCode);
-        }
-    }
-
     @Override
     public Long addEncuesta(ClientEncuestaDto encuesta) throws InputValidationException, ClientFechaFinInvalidaException {
         try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
@@ -100,8 +76,11 @@ public class RestClientAppService implements ClientAppService {
                     ContentType.APPLICATION_JSON));
 
             try (ClassicHttpResponse response = httpClient.executeOpen(null, request, null)) {
-                validateStatusCode(response.getCode(), HttpStatus.SC_CREATED, null);
-                return JsonToClientEncuestaDtoConversor.toClientEncuestaDto(response.getEntity().getContent()).getEncuestaId();
+                if (response.getCode() == HttpStatus.SC_CREATED) {
+                    return JsonToClientEncuestaDtoConversor.toClientEncuestaDto(response.getEntity().getContent()).getEncuestaId();
+                }
+                processErrorResponse(response, null);
+                return null;
             }
         } catch (IOException | InstanceNotFoundException | ClientEncuestaYaCanceladaException | ClientEncuestaYaExpiradaException | ParsingException e) {
             throw new RuntimeException(e);
@@ -115,9 +94,16 @@ public class RestClientAppService implements ClientAppService {
             HttpPost request = new HttpPost(getEndpointAddress() + "encuestas/" + encuestaId + "/cancelar");
 
             try (ClassicHttpResponse response = httpClient.executeOpen(null, request, null)) {
-                validateStatusCode(response.getCode(), HttpStatus.SC_NO_CONTENT, encuestaId);
+                if (response.getCode() == HttpStatus.SC_NO_CONTENT) {
+                    return;
+                }
+                try {
+                    processErrorResponse(response, encuestaId);
+                } catch (InputValidationException | ClientFechaFinInvalidaException e) {
+                    throw new RuntimeException(e);
+                }
             }
-        } catch (IOException | InputValidationException | ClientFechaFinInvalidaException e) {
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
@@ -170,9 +156,7 @@ public class RestClientAppService implements ClientAppService {
             ClientEncuestaCanceladaException, ClientFechaDeRespuestaExpiradaException {
         try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
             HttpPost request = new HttpPost(getEndpointAddress() + "respuestas");
-
             ClientRespuestaDto respuestaDto = new ClientRespuestaDto(null, encuestaId, emailEmpleado, esPositiva, null);
-
             request.setEntity(new StringEntity(
                     new String(toInputStream(respuestaDto).readAllBytes()),
                     ContentType.APPLICATION_JSON));
@@ -182,30 +166,28 @@ public class RestClientAppService implements ClientAppService {
                     return JsonToClientRespuestaDtoConversor.toClientRespuestaDto(response.getEntity().getContent());
                 }
 
+                // Leemos el error manualmente para sacar la fecha
                 InputStream content = response.getEntity().getContent();
                 ObjectMapper mapper = ObjectMapperFactory.instance();
-                JsonNode node = null;
-                try {
-                    node = mapper.readTree(content);
-                } catch(Exception e) {}
+                JsonNode node = mapper.readTree(content);
+                String errorMessage = (node != null && node.has("message")) ? node.get("message").asText() : "Invalid Request";
 
                 switch (response.getCode()) {
                     case HttpStatus.SC_BAD_REQUEST:
-                        throw new InputValidationException(node != null && node.has("message") ? node.get("message").asText() : "Invalid Request");
+                        throw new InputValidationException(errorMessage);
                     case HttpStatus.SC_NOT_FOUND:
                         throw new InstanceNotFoundException(encuestaId, "Encuesta");
                     case HttpStatus.SC_FORBIDDEN:
                         throw new ClientEncuestaCanceladaException(encuestaId);
                     case HttpStatus.SC_CONFLICT:
+                        // CORRECCIÓN CLAVE: Extraemos la fecha del JSON
                         String fechaFin = (node != null && node.has("fechaFin")) ? node.get("fechaFin").asText() : null;
                         throw new ClientFechaDeRespuestaExpiradaException(encuestaId, fechaFin);
                     default:
                         throw new RuntimeException("HTTP error; status code = " + response.getCode());
                 }
             }
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        } catch (ParsingException e) {
+        } catch (IOException | ParsingException e) {
             throw new RuntimeException(e);
         }
     }
@@ -231,6 +213,37 @@ public class RestClientAppService implements ClientAppService {
             throw new RuntimeException(e);
         } catch (Exception e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    private void processErrorResponse(ClassicHttpResponse response, Long encuestaId)
+            throws InputValidationException, InstanceNotFoundException, ClientFechaFinInvalidaException,
+            ClientEncuestaYaCanceladaException, ClientEncuestaYaExpiradaException {
+
+        InputStream content = null;
+        JsonNode node = null;
+        try {
+            content = response.getEntity().getContent();
+            ObjectMapper mapper = ObjectMapperFactory.instance();
+            node = mapper.readTree(content);
+        } catch (Exception e) {
+        }
+
+        String errorMessage = (node != null && node.has("message")) ? node.get("message").asText() : "Invalid Request";
+
+        switch (response.getCode()) {
+            case HttpStatus.SC_BAD_REQUEST:
+                throw new InputValidationException(errorMessage);
+            case HttpStatus.SC_NOT_FOUND:
+                throw new InstanceNotFoundException(encuestaId, "Encuesta");
+            case HttpStatus.SC_GONE:
+                throw new ClientFechaFinInvalidaException(errorMessage);
+            case HttpStatus.SC_FORBIDDEN:
+                throw new ClientEncuestaYaCanceladaException(encuestaId);
+            case HttpStatus.SC_CONFLICT:
+                throw new ClientEncuestaYaExpiradaException(encuestaId);
+            default:
+                throw new RuntimeException("HTTP error; status code = " + response.getCode());
         }
     }
 
