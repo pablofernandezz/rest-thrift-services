@@ -4,7 +4,11 @@ import es.udc.ws.app.client.service.ClientAppService;
 import es.udc.ws.app.client.service.ClientAppServiceFactory;
 import es.udc.ws.app.client.service.dto.ClientEncuestaDto;
 import es.udc.ws.app.client.service.dto.ClientRespuestaDto;
-import es.udc.ws.app.client.service.exceptions.*;
+import es.udc.ws.app.client.service.exceptions.ClientEncuestaCanceladaException;
+import es.udc.ws.app.client.service.exceptions.ClientEncuestaYaCanceladaException;
+import es.udc.ws.app.client.service.exceptions.ClientEncuestaYaExpiradaException;
+import es.udc.ws.app.client.service.exceptions.ClientFechaDeRespuestaExpiradaException;
+import es.udc.ws.app.client.service.exceptions.ClientFechaFinInvalidaException;
 import es.udc.ws.util.exceptions.InputValidationException;
 import es.udc.ws.util.exceptions.InstanceNotFoundException;
 
@@ -42,11 +46,7 @@ public class AppServiceClient {
             }
 
         } else if ("-findEncuestas".equalsIgnoreCase(args[0])) {
-            if (args.length < 1) {
-                printUsageAndExit();
-            }
             String palabraClave = (args.length > 1) ? args[1] : "";
-
             boolean soloFuturas = true;
 
             try {
@@ -56,11 +56,14 @@ public class AppServiceClient {
                     System.out.println("Id: " + encuesta.getEncuestaId() +
                             ", Pregunta: " + encuesta.getPregunta() +
                             ", Fin: " + encuesta.getFechaFinalizacion() +
-                            ", Cancelada: " + encuesta.isCancelado());
+                            ", Cancelada: " + encuesta.isCancelado() +
+                            ", Respuestas Totales: " + (encuesta.getRespuestasPositivas() + encuesta.getRespuestasNegativas()) +
+                            ", Respuestas Afirmativas: " + encuesta.getRespuestasPositivas());
                 }
             } catch (Exception e) {
                 e.printStackTrace(System.err);
             }
+
         } else if ("-findEncuesta".equalsIgnoreCase(args[0])) {
             validateArgs(args, 2, new int[]{1});
 
@@ -91,9 +94,9 @@ public class AppServiceClient {
                 String email = args[2];
                 boolean esPositiva = Boolean.parseBoolean(args[3]);
 
-                clientService.responderEncuesta(idEncuesta, email, esPositiva);
+                ClientRespuestaDto respuesta = clientService.responderEncuesta(idEncuesta, email, esPositiva);
 
-                System.out.println("Encuesta " + idEncuesta + " respondida correctamente.");
+                System.out.println("Encuesta " + idEncuesta + " respondida correctamente. ID Respuesta: " + respuesta.getIdRespuesta());
 
             } catch (InputValidationException | InstanceNotFoundException |
                      ClientEncuestaCanceladaException | ClientFechaDeRespuestaExpiradaException e) {
@@ -129,7 +132,8 @@ public class AppServiceClient {
 
                 System.out.println("Encontradas " + respuestas.size() + " respuestas para la encuesta " + idEncuesta + ":");
                 for (ClientRespuestaDto r : respuestas) {
-                    System.out.println("  - [" + r.getFechaRespuesta() + "] " +
+                    System.out.println("  - [ID: " + r.getIdRespuesta() + ", Encuesta: " + r.getIdEncuesta() + "] " +
+                            "[" + r.getFechaRespuesta() + "] " +
                             r.getEmailEmpleado() + ": " +
                             (r.isPositiva() ? "POSITIVA" : "NEGATIVA"));
                 }

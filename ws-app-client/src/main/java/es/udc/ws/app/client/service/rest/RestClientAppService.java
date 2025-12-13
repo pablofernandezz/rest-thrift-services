@@ -165,13 +165,12 @@ public class RestClientAppService implements ClientAppService {
     }
 
     @Override
-    public void responderEncuesta(Long encuestaId, String emailEmpleado, boolean esPositiva)
+    public ClientRespuestaDto responderEncuesta(Long encuestaId, String emailEmpleado, boolean esPositiva)
             throws InputValidationException, InstanceNotFoundException,
             ClientEncuestaCanceladaException, ClientFechaDeRespuestaExpiradaException {
         try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
             HttpPost request = new HttpPost(getEndpointAddress() + "respuestas");
 
-            // CORRECCIÓN: Se añade 'null' como quinto argumento (fechaRespuesta)
             ClientRespuestaDto respuestaDto = new ClientRespuestaDto(null, encuestaId, emailEmpleado, esPositiva, null);
 
             request.setEntity(new StringEntity(
@@ -179,8 +178,8 @@ public class RestClientAppService implements ClientAppService {
                     ContentType.APPLICATION_JSON));
 
             try (ClassicHttpResponse response = httpClient.executeOpen(null, request, null)) {
-                if (response.getCode() == HttpStatus.SC_NO_CONTENT) {
-                    return;
+                if (response.getCode() == HttpStatus.SC_OK) {
+                    return JsonToClientRespuestaDtoConversor.toClientRespuestaDto(response.getEntity().getContent());
                 }
 
                 InputStream content = response.getEntity().getContent();
@@ -205,6 +204,8 @@ public class RestClientAppService implements ClientAppService {
                 }
             }
         } catch (IOException e) {
+            throw new RuntimeException(e);
+        } catch (ParsingException e) {
             throw new RuntimeException(e);
         }
     }

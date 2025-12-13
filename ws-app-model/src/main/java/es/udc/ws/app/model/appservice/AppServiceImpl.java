@@ -29,7 +29,6 @@ public class AppServiceImpl implements AppService {
         respuestaDao = SqlRespuestaDaoFactory.getDao();
     }
 
-    // Metodo de validacion privado para crear encuesta (FUNC-1)
     private void validateEncuesta(Encuesta encuesta) throws InputValidationException {
         if (encuesta.getPregunta()== null||encuesta.getPregunta().isBlank()){
             throw new InputValidationException("La pregunta no puede ser nula o estar vacía");
@@ -38,7 +37,7 @@ public class AppServiceImpl implements AppService {
             throw new InputValidationException("La fecha de finalización no puede ser nula");
         }
     }
-    //añadimos este metodo faltante en la primera iteracion
+
     private void validateResponderEncuesta(String emailEmpleado) throws InputValidationException {
         if (emailEmpleado == null || emailEmpleado.isBlank()) {
             throw new InputValidationException("El email del empleado no puede ser nulo o vacío");
@@ -47,26 +46,19 @@ public class AppServiceImpl implements AppService {
 
     @Override
     public Encuesta createEncuesta(Encuesta encuesta) throws InputValidationException, FechaFinInvalidaException {
-
-        validateEncuesta(encuesta);     //llamamos al metodo de validacion
-
+        validateEncuesta(encuesta);
         if (encuesta.getFechaFinalizacion().isBefore(LocalDateTime.now())) {
             throw new FechaFinInvalidaException(encuesta.getFechaFinalizacion());
         }
-
         encuesta.setFechaCreacion(LocalDateTime.now().withNano(0));
 
         try (Connection connection = dataSource.getConnection()) {
             try {
                 connection.setTransactionIsolation(Connection.TRANSACTION_SERIALIZABLE);
                 connection.setAutoCommit(false);
-
                 Encuesta createdEncuesta = encuestaDao.create(connection, encuesta);
-
                 connection.commit();
-
                 return createdEncuesta;
-
             } catch (SQLException e) {
                 connection.rollback();
                 throw new RuntimeException(e);
@@ -81,7 +73,6 @@ public class AppServiceImpl implements AppService {
 
     @Override
     public java.util.List<Encuesta> findEncuestas(String palabraClave, boolean soloFuturas) {
-        
         try (Connection connection = dataSource.getConnection()) {
             return encuestaDao.findByKeywords(connection, palabraClave, soloFuturas);
         } catch (SQLException e) {
@@ -99,7 +90,7 @@ public class AppServiceImpl implements AppService {
     }
 
     @Override
-    public void responderEncuesta(Long encuestaId, String emailEmpleado, boolean esPositiva)
+    public Respuesta responderEncuesta(Long encuestaId, String emailEmpleado, boolean esPositiva)
             throws InputValidationException, InstanceNotFoundException, EncuestaCanceladaException, FechaDeRespuestaExpiradaException {
 
         validateResponderEncuesta(emailEmpleado);
@@ -127,7 +118,7 @@ public class AppServiceImpl implements AppService {
                 nuevaRespuesta.setFechaRespuesta(fechaRespuesta);
 
                 if (oldRespuesta == null) {
-                    respuestaDao.create(connection, nuevaRespuesta);
+                    nuevaRespuesta = respuestaDao.create(connection, nuevaRespuesta);
 
                     if (esPositiva) {
                         encuesta.setRespuestasPositivas(encuesta.getRespuestasPositivas() + 1);
@@ -152,6 +143,8 @@ public class AppServiceImpl implements AppService {
                 encuestaDao.update(connection, encuesta);
                 connection.commit();
 
+                return nuevaRespuesta;
+
             } catch (InstanceNotFoundException | EncuestaCanceladaException | FechaDeRespuestaExpiradaException e) {
                 connection.commit();
                 throw e;
@@ -170,7 +163,6 @@ public class AppServiceImpl implements AppService {
     @Override
     public void cancelarEncuesta(Long encuestaId)
             throws InstanceNotFoundException, EncuestaYaCanceladaException, EncuestaYaExpiradaException {
-
         try (Connection connection = dataSource.getConnection()) {
             try {
                 connection.setTransactionIsolation(Connection.TRANSACTION_SERIALIZABLE);
@@ -206,13 +198,12 @@ public class AppServiceImpl implements AppService {
             throw new RuntimeException(e);
         }
     }
+
     @Override
     public java.util.List<Respuesta> getRespuestas(Long encuestaId, boolean soloPositivas)
             throws InstanceNotFoundException {
         try (Connection connection = dataSource.getConnection()){
-            //validamos que la encuesta existe, sino lanzamos excepcion
             encuestaDao.find(connection, encuestaId);
-            //si existe llamamos al dao de respuestas
             return respuestaDao.findByEncuesta(connection, encuestaId, soloPositivas);
         }catch (SQLException e){
             throw new RuntimeException(e);

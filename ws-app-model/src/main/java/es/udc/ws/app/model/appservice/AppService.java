@@ -1,6 +1,10 @@
 package es.udc.ws.app.model.appservice;
 
-import es.udc.ws.app.model.appservice.exceptions.*;
+import es.udc.ws.app.model.appservice.exceptions.EncuestaCanceladaException;
+import es.udc.ws.app.model.appservice.exceptions.EncuestaYaCanceladaException;
+import es.udc.ws.app.model.appservice.exceptions.EncuestaYaExpiradaException;
+import es.udc.ws.app.model.appservice.exceptions.FechaDeRespuestaExpiradaException;
+import es.udc.ws.app.model.appservice.exceptions.FechaFinInvalidaException;
 import es.udc.ws.app.model.encuesta.Encuesta;
 import es.udc.ws.app.model.respuesta.Respuesta;
 import es.udc.ws.util.exceptions.InputValidationException;
@@ -16,11 +20,12 @@ public interface AppService {
 
     Encuesta findEncuesta(Long encuestaId) throws InstanceNotFoundException;
 
-    void responderEncuesta(Long encuestaId, String emailEmpleado, boolean esPositiva)
+    Respuesta responderEncuesta(Long encuestaId, String emailEmpleado, boolean esPositiva)
             throws InputValidationException, InstanceNotFoundException, EncuestaCanceladaException, FechaDeRespuestaExpiradaException;
 
     void cancelarEncuesta(Long encuestaId)
             throws InstanceNotFoundException, EncuestaYaCanceladaException, EncuestaYaExpiradaException;
 
-    List<Respuesta> getRespuestas(Long encuestaId, boolean soloPositivas) throws InstanceNotFoundException;
+    List<Respuesta> getRespuestas(Long encuestaId, boolean soloPositivas)
+            throws InstanceNotFoundException;
 }

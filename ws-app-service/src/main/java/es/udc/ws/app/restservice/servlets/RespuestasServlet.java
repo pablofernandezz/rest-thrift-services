@@ -26,10 +26,12 @@ public class RespuestasServlet extends RestHttpServletTemplate {
         RestRespuestaDto respuestaDto = JsonToRestDtoConversor.toRestRespuestaDto(req.getInputStream());
 
         try {
-            AppServiceFactory.getService().responderEncuesta(respuestaDto.getIdEncuesta(),
+            Respuesta respuesta = AppServiceFactory.getService().responderEncuesta(respuestaDto.getIdEncuesta(),
                     respuestaDto.getEmailEmpleado(), respuestaDto.isPositiva());
 
-            ServletUtils.writeServiceResponse(resp, HttpServletResponse.SC_NO_CONTENT, null, null);
+            RestRespuestaDto resDto = JsonToRestDtoConversor.toRestRespuestaDto(respuesta);
+            ServletUtils.writeServiceResponse(resp, HttpServletResponse.SC_OK,
+                    JsonToRestDtoConversor.toObjectNode(resDto), null);
 
         } catch (EncuestaCanceladaException e) {
             ServletUtils.writeServiceResponse(resp, HttpServletResponse.SC_FORBIDDEN,
@@ -62,10 +64,8 @@ public class RespuestasServlet extends RestHttpServletTemplate {
 
         List<Respuesta> respuestas = AppServiceFactory.getService().getRespuestas(encuestaId, soloPositivas);
 
-        // Convierte Modelo -> DTOs
         List<RestRespuestaDto> respuestaDtos = JsonToRestDtoConversor.toRestRespuestaDtos(respuestas);
 
-        // Convierte DTOs -> JSON Array
         ServletUtils.writeServiceResponse(resp, HttpServletResponse.SC_OK,
                 JsonToRestDtoConversor.toArrayNode(respuestaDtos), null);
     }
