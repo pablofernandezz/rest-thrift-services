@@ -1,0 +1,65 @@
+namespace java es.udc.ws.app.thrift
+
+struct ThriftEncuestaDto {
+    1: i64 encuestaId;
+    2: string pregunta;
+    // 3: fechaCreacion ELIMINADA (Corrección it-2)
+    4: string fechaFinalizacion;
+    5: bool cancelado;
+    6: i32 respuestasPositivas;
+    7: i32 respuestasNegativas;
+    8: i32 respuestasTotales; // AÑADIDO (Corrección it-2: cálculo en servidor, no en UI)
+}
+
+struct ThriftRespuestaDto {
+    1: i64 idRespuesta;
+    2: i64 idEncuesta;
+    3: string emailEmpleado;
+    4: bool positiva;
+    // 5: fechaRespuesta ELIMINADA (Corrección it-2)
+}
+
+// Excepciones
+
+exception ThriftInputValidationException {
+    1: string message;
+}
+
+exception ThriftInstanceNotFoundException {
+    1: string instanceId;
+    2: string instanceType;
+}
+
+// Excepciones especificas de Func-1 (Crear)
+exception ThriftFechaFinInvalidaException {
+    1: string message;
+    2: string fechaFin;
+}
+
+// Excepciones especificas de Func-4 (Responder)
+exception ThriftEncuestaCanceladaException {
+    1: i64 encuestaId;
+}
+
+exception ThriftFechaDeRespuestaExpiradaException {
+    1: i64 encuestaId;
+    2: string fechaFin;
+}
+
+// Excepciones especificas de Func-5 (Cancelar)
+exception ThriftEncuestaYaCanceladaException {
+    1: i64 encuestaId;
+}
+
+exception ThriftEncuestaYaExpiradaException {
+    1: i64 encuestaId;
+}
+
+// Definición del Servicio
+
+service ThriftAppService {
+
+    // [FUNC-1] Crear Encuesta
+    i64 addEncuesta(1: ThriftEncuestaDto encuestaDto)
+        throws (1: ThriftInputValidationException e, 2: ThriftFechaFinInvalidaException ee);
+}
