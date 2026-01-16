@@ -62,4 +62,9 @@ service ThriftAppService {
     // [FUNC-1] Crear Encuesta
     i64 addEncuesta(1: ThriftEncuestaDto encuestaDto)
         throws (1: ThriftInputValidationException e, 2: ThriftFechaFinInvalidaException ee);
+
+    // [FUNC-2] Buscar Encuestas
+        list<ThriftEncuestaDto> findEncuestas(1: string palabraClave, 2: bool soloFuturas);
+
+    // resto de funciones pendientes de implementar
 }
