@@ -64,7 +64,19 @@ public class ThriftClientAppService implements ClientAppService {
     // [FUNC-2] Buscar Encuestas
     @Override
     public List<ClientEncuestaDto> findEncuestas(String palabraClave, boolean soloFuturas) {
-        return null;
+
+        ThriftAppService.Client client = getClient();
+        TTransport transport = client.getInputProtocol().getTransport();
+
+        try {
+            transport.open();
+            return ClientEncuestaDtoToThriftEncuestaDtoConversor.toClientEncuestaDtos(
+                    client.findEncuestas(palabraClave, soloFuturas));
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } finally {
+            transport.close();
+        }
     }
 
     // stubs para los otros miembros sebas-> tt-2, martin->tt-3
