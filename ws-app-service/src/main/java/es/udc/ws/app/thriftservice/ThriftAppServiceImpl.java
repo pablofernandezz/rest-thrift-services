@@ -36,6 +36,7 @@ public class ThriftAppServiceImpl implements ThriftAppService.Iface {
     // [FUNC-2] Buscar Encuestas por palabra clave
     @Override
     public List<ThriftEncuestaDto> findEncuestas(String palabraClave, boolean soloFuturas) {
-        return null;
+        List<Encuesta> encuestas = AppServiceFactory.getService().findEncuestas(palabraClave, soloFuturas);
+        return EncuestaToThriftEncuestaDtoConversor.toThriftEncuestaDtos(encuestas);
     }
 }
