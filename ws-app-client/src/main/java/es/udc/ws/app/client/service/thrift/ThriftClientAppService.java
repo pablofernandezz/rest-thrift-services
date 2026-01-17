@@ -123,17 +123,49 @@ public class ThriftClientAppService implements ClientAppService {
         }
     }
 
-    // stubs para los otros miembros martin->tt-3
-    // estan vacíos para que compile porque implementa interfaz de clientAppService
-
+    // [FUNC-5] Cancelar Encuesta
     @Override
     public void cancelarEncuesta(Long encuestaId)
             throws InstanceNotFoundException, ClientEncuestaYaCanceladaException, ClientEncuestaYaExpiradaException {
-        // [TT-3]
+
+        ThriftAppService.Client client = getClient();
+        TTransport transport = client.getInputProtocol().getTransport();
+
+        try {
+            transport.open();
+            client.cancelarEncuesta(encuestaId);
+
+        } catch (ThriftInstanceNotFoundException e) {
+            throw new InstanceNotFoundException(e.getInstanceId(), e.getInstanceType());
+        } catch (ThriftEncuestaYaCanceladaException e) {
+            throw new ClientEncuestaYaCanceladaException(e.getEncuestaId());
+        } catch (ThriftEncuestaYaExpiradaException e) {
+            throw new ClientEncuestaYaExpiradaException(e.getEncuestaId());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } finally {
+            transport.close();
+        }
     }
 
+    // [FUNC-6] Obtener Respuestas
     @Override
     public List<ClientRespuestaDto> getRespuestas(Long encuestaId, boolean soloPositivas) throws InstanceNotFoundException {
-        return null; // [TT-3]
+
+        ThriftAppService.Client client = getClient();
+        TTransport transport = client.getInputProtocol().getTransport();
+
+        try {
+            transport.open();
+            return ClientRespuestaDtoToThriftRespuestaDtoConversor.toClientRespuestaDtos(
+                    client.getRespuestas(encuestaId, soloPositivas));
+
+        } catch (ThriftInstanceNotFoundException e) {
+            throw new InstanceNotFoundException(e.getInstanceId(), e.getInstanceType());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } finally {
+            transport.close();
+        }
     }
 }
