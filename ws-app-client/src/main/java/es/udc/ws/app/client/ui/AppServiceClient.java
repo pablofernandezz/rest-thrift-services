@@ -135,7 +135,7 @@ public class AppServiceClient {
                 System.out.println("Encontradas " + respuestas.size() + " respuestas para la encuesta " + idEncuesta + ":");
                 for (ClientRespuestaDto r : respuestas) {
                     System.out.println("  - [ID: " + r.getIdRespuesta() + ", Encuesta: " + r.getIdEncuesta() + "] " +
-                            "[" + r.getFechaRespuesta() + "] " +
+                            //"[" + r.getFechaRespuesta() + "] " +   CORRECCIÓN: en la it-2 se mostraba la fecha de la respuesta, ahora en el dto de thrift no se incluye este campo
                             r.getEmailEmpleado() + ": " +
                             (r.isPositiva() ? "POSITIVA" : "NEGATIVA"));
                 }

@@ -1,5 +1,5 @@
 # -------------------------------------------------------------------------
-# PRUEBAS - ITERACIÓN 2
+# PRUEBAS - ITERACIÓN 3
 # Ejecutar desde el directorio: ws-app-client
 # Nota: Los comandos se han adaptado a la implementación del código
 # -------------------------------------------------------------------------
