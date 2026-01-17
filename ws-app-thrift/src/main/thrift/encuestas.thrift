@@ -66,5 +66,16 @@ service ThriftAppService {
     // [FUNC-2] Buscar Encuestas
         list<ThriftEncuestaDto> findEncuestas(1: string palabraClave, 2: bool soloFuturas);
 
+// [TT-2] Func-3: Buscar Encuesta por ID
+    ThriftEncuestaDto findEncuesta(1: i64 encuestaId)
+        throws (1: ThriftInstanceNotFoundException e);
+
+    // [TT-2] Func-4: Responder Encuesta
+    ThriftRespuestaDto responderEncuesta(1: i64 encuestaId, 2: string emailEmpleado, 3: bool esPositiva)
+            throws (1: ThriftInputValidationException e,
+                    2: ThriftInstanceNotFoundException ee,
+                    3: ThriftEncuestaCanceladaException eee,
+                    4: ThriftFechaDeRespuestaExpiradaException eeee);
+
     // resto de funciones pendientes de implementar
 }
