@@ -77,5 +77,13 @@ service ThriftAppService {
                     3: ThriftEncuestaCanceladaException eee,
                     4: ThriftFechaDeRespuestaExpiradaException eeee);
 
-    // resto de funciones pendientes de implementar
+    // [FUNC-5] Cancelar Encuesta (Añadir esto)
+    void cancelarEncuesta(1: i64 encuestaId)
+        throws (1: ThriftInstanceNotFoundException e,
+                2: ThriftEncuestaYaCanceladaException ee,
+                3: ThriftEncuestaYaExpiradaException eee);
+
+    // [FUNC-6] Obtener Respuestas (Añadir esto)
+    list<ThriftRespuestaDto> getRespuestas(1: i64 encuestaId, 2: bool soloPositivas)
+        throws (1: ThriftInstanceNotFoundException e);
 }
