@@ -72,4 +72,31 @@ public class ThriftAppServiceImpl implements ThriftAppService.Iface {
             throw new ThriftFechaDeRespuestaExpiradaException(e.getEncuestaId(), e.getFechaFin().toString());
         }
     }
+
+    // [FUNC-5] Cancelar Encuesta
+    @Override
+    public void cancelarEncuesta(long encuestaId) throws ThriftInstanceNotFoundException, ThriftEncuestaYaCanceladaException, ThriftEncuestaYaExpiradaException, TException {
+        try {
+            AppServiceFactory.getService().cancelarEncuesta(encuestaId);
+        } catch (InstanceNotFoundException e) {
+            throw new ThriftInstanceNotFoundException(e.getInstanceId().toString(),
+                    e.getInstanceType().substring(e.getInstanceType().lastIndexOf('.') + 1));
+        } catch (EncuestaYaCanceladaException e) {
+            throw new ThriftEncuestaYaCanceladaException(e.getEncuestaId());
+        } catch (EncuestaYaExpiradaException e) {
+            throw new ThriftEncuestaYaExpiradaException(e.getEncuestaId());
+        }
+    }
+
+    // [FUNC-6] Obtener Respuestas
+    @Override
+    public List<ThriftRespuestaDto> getRespuestas(long encuestaId, boolean soloPositivas) throws ThriftInstanceNotFoundException, TException {
+        try {
+            List<Respuesta> respuestas = AppServiceFactory.getService().getRespuestas(encuestaId, soloPositivas);
+            return RespuestaToThriftRespuestaDtoConversor.toThriftRespuestaDtos(respuestas);
+        } catch (InstanceNotFoundException e) {
+            throw new ThriftInstanceNotFoundException(e.getInstanceId().toString(),
+                    e.getInstanceType().substring(e.getInstanceType().lastIndexOf('.') + 1));
+        }
+    }
 }
