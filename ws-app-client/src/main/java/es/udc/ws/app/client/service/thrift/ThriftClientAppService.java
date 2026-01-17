@@ -79,19 +79,52 @@ public class ThriftClientAppService implements ClientAppService {
         }
     }
 
-    // stubs para los otros miembros sebas-> tt-2, martin->tt-3
-    // estan vacíos para que compile porque implementa interfaz de clientAppService
-
+    // [TT-2] Func-3: Buscar Encuesta por ID
     @Override
     public ClientEncuestaDto findEncuesta(Long encuestaId) throws InstanceNotFoundException {
-        return null; // [TT-2]
+        ThriftAppService.Client client = getClient();
+        TTransport transport = client.getInputProtocol().getTransport();
+        try {
+            transport.open();
+            return ClientEncuestaDtoToThriftEncuestaDtoConversor.toClientEncuestaDto(client.findEncuesta(encuestaId));
+        } catch (ThriftInstanceNotFoundException e) {
+            throw new InstanceNotFoundException(e.getInstanceId(), e.getInstanceType());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } finally {
+            transport.close();
+        }
     }
 
+    // [TT-2] Func-4: Responder Encuesta
     @Override
     public ClientRespuestaDto responderEncuesta(Long encuestaId, String emailEmpleado, boolean esPositiva)
             throws InputValidationException, InstanceNotFoundException, ClientEncuestaCanceladaException, ClientFechaDeRespuestaExpiradaException {
-        return null; // [TT-2]
+
+        ThriftAppService.Client client = getClient();
+        TTransport transport = client.getInputProtocol().getTransport();
+        try {
+            transport.open();
+            return ClientRespuestaDtoToThriftRespuestaDtoConversor.toClientRespuestaDto(
+                    client.responderEncuesta(encuestaId, emailEmpleado, esPositiva));
+
+        } catch (ThriftInputValidationException e) {
+            throw new InputValidationException(e.getMessage());
+        } catch (ThriftInstanceNotFoundException e) {
+            throw new InstanceNotFoundException(e.getInstanceId(), e.getInstanceType());
+        } catch (ThriftEncuestaCanceladaException e) {
+            throw new ClientEncuestaCanceladaException(e.getEncuestaId());
+        } catch (ThriftFechaDeRespuestaExpiradaException e) {
+            throw new ClientFechaDeRespuestaExpiradaException(e.getEncuestaId(), e.getFechaFin());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } finally {
+            transport.close();
+        }
     }
+
+    // stubs para los otros miembros martin->tt-3
+    // estan vacíos para que compile porque implementa interfaz de clientAppService
 
     @Override
     public void cancelarEncuesta(Long encuestaId)
