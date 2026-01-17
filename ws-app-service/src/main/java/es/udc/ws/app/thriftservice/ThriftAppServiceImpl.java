@@ -39,4 +39,37 @@ public class ThriftAppServiceImpl implements ThriftAppService.Iface {
         List<Encuesta> encuestas = AppServiceFactory.getService().findEncuestas(palabraClave, soloFuturas);
         return EncuestaToThriftEncuestaDtoConversor.toThriftEncuestaDtos(encuestas);
     }
+
+    // [TT-2] Func-3: Buscar Encuesta por ID
+    @Override
+    public ThriftEncuestaDto findEncuesta(long encuestaId) throws ThriftInstanceNotFoundException, TException {
+        try {
+            Encuesta encuesta = AppServiceFactory.getService().findEncuesta(encuestaId);
+            return EncuestaToThriftEncuestaDtoConversor.toThriftEncuestaDto(encuesta);
+        } catch (InstanceNotFoundException e) {
+            throw new ThriftInstanceNotFoundException(e.getInstanceId().toString(),
+                    e.getInstanceType().substring(e.getInstanceType().lastIndexOf('.') + 1));
+        }
+    }
+
+    // [TT-2] Func-4: Responder Encuesta
+    @Override
+    public ThriftRespuestaDto responderEncuesta(long encuestaId, String emailEmpleado, boolean esPositiva)
+            throws ThriftInputValidationException, ThriftInstanceNotFoundException,
+            ThriftEncuestaCanceladaException, ThriftFechaDeRespuestaExpiradaException, TException {
+        try {
+            Respuesta respuesta = AppServiceFactory.getService().responderEncuesta(encuestaId, emailEmpleado, esPositiva);
+            return RespuestaToThriftRespuestaDtoConversor.toThriftRespuestaDto(respuesta);
+
+        } catch (InputValidationException e) {
+            throw new ThriftInputValidationException(e.getMessage());
+        } catch (InstanceNotFoundException e) {
+            throw new ThriftInstanceNotFoundException(e.getInstanceId().toString(),
+                    e.getInstanceType().substring(e.getInstanceType().lastIndexOf('.') + 1));
+        } catch (es.udc.ws.app.model.appservice.exceptions.EncuestaCanceladaException e) {
+            throw new ThriftEncuestaCanceladaException(e.getEncuestaId());
+        } catch (es.udc.ws.app.model.appservice.exceptions.FechaDeRespuestaExpiradaException e) {
+            throw new ThriftFechaDeRespuestaExpiradaException(e.getEncuestaId(), e.getFechaFin().toString());
+        }
+    }
 }
