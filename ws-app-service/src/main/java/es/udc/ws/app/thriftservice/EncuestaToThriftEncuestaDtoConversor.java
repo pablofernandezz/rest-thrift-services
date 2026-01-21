@@ -21,8 +21,8 @@ public class EncuestaToThriftEncuestaDtoConversor {
                 encuesta.getFechaFinalizacion().toString(),
                 encuesta.isCancelado(),
                 encuesta.getRespuestasPositivas(),
-                encuesta.getRespuestasNegativas(),
-                total // Asignamos el total calculado
+                encuesta.getRespuestasNegativas()
+                //elimidado parametro de toatles
         );
     }
 

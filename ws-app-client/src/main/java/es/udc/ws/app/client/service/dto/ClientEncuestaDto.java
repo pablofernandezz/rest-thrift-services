@@ -10,6 +10,7 @@ public class ClientEncuestaDto {
     private boolean cancelado;
     private int respPositivas;
     private int respNegativas;
+    private int respuestasTotales;
 
     public ClientEncuestaDto(Long encuestaId, String pregunta, LocalDateTime fechaFin, boolean cancelado, int respPositivas, int respNegativas) {
         this.encuestaId = encuestaId;
@@ -18,6 +19,7 @@ public class ClientEncuestaDto {
         this.cancelado = cancelado;
         this.respPositivas = respPositivas;
         this.respNegativas = respNegativas;
+        this.respuestasTotales = respPositivas + respNegativas;
     }
 
     public ClientEncuestaDto(Long encuestaId, String pregunta, String fechaFinalizacion, boolean cancelado, int respPositivas, int respNegativas) {
@@ -27,6 +29,7 @@ public class ClientEncuestaDto {
         this.cancelado = cancelado;
         this.respPositivas = respPositivas;
         this.respNegativas = respNegativas;
+        this.respuestasTotales = respPositivas + respNegativas;
     }
 
     public Long getEncuestaId() {
@@ -67,6 +70,7 @@ public class ClientEncuestaDto {
 
     public void setRespuestasPositivas(int respPositivas) {
         this.respPositivas = respPositivas;
+        this.respuestasTotales = this.respPositivas + this.respNegativas;   // recalcular total si cambia las resp pos
     }
 
     public int getRespuestasNegativas() {
@@ -75,7 +79,10 @@ public class ClientEncuestaDto {
 
     public void setRespuestasNegativas(int respNegativas) {
         this.respNegativas = respNegativas;
+        this.respuestasTotales = this.respPositivas + this.respNegativas; //recalculamos si se cambian las resp neg
     }
+
+    public int getRespuestasTotales() {return respuestasTotales;}
 
     @Override
     public String toString() {

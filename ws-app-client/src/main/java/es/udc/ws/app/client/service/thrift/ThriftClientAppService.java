@@ -63,15 +63,15 @@ public class ThriftClientAppService implements ClientAppService {
 
     // [FUNC-2] Buscar Encuestas
     @Override
-    public List<ClientEncuestaDto> findEncuestas(String palabraClave, boolean soloFuturas) {
+    public List<ClientEncuestaDto> findEncuestas(String palabraClave) {
 
         ThriftAppService.Client client = getClient();
         TTransport transport = client.getInputProtocol().getTransport();
 
         try {
             transport.open();
-            return ClientEncuestaDtoToThriftEncuestaDtoConversor.toClientEncuestaDtos(
-                    client.findEncuestas(palabraClave, soloFuturas));
+            List<ThriftEncuestaDto> dtos = client.findEncuestas(palabraClave);
+            return ClientEncuestaDtoToThriftEncuestaDtoConversor.toClientEncuestaDtos(dtos);
         } catch (Exception e) {
             throw new RuntimeException(e);
         } finally {

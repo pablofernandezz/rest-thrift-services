@@ -16,8 +16,7 @@ public class ClientEncuestaDtoToThriftEncuestaDtoConversor {
                 clientDto.getFechaFinalizacion().toString(),
                 clientDto.isCancelado(),
                 clientDto.getRespuestasPositivas(),
-                clientDto.getRespuestasNegativas(),
-                clientDto.getRespuestasPositivas() + clientDto.getRespuestasNegativas()
+                clientDto.getRespuestasNegativas()
         );
     }
 

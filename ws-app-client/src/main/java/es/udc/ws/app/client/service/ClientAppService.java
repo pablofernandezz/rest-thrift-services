@@ -15,7 +15,7 @@ public interface ClientAppService {
     void cancelarEncuesta(Long encuestaId) throws InstanceNotFoundException,
             ClientEncuestaYaCanceladaException, ClientEncuestaYaExpiradaException;
 
-    List<ClientEncuestaDto> findEncuestas(String palabraClave, boolean soloFuturas);
+    List<ClientEncuestaDto> findEncuestas(String palabraClave); //corrección eliminado parametro booleano
 
     ClientEncuestaDto findEncuesta(Long encuestaId) throws InstanceNotFoundException;
 

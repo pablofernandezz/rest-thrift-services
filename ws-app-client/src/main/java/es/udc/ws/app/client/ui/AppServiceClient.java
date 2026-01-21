@@ -47,17 +47,16 @@ public class AppServiceClient {
 
         } else if ("-findEncuestas".equalsIgnoreCase(args[0])) {
             String palabraClave = (args.length > 1) ? args[1] : "";
-            boolean soloFuturas = true;
 
             try {
-                List<ClientEncuestaDto> encuestas = clientService.findEncuestas(palabraClave, soloFuturas);
+                List<ClientEncuestaDto> encuestas = clientService.findEncuestas(palabraClave);
                 System.out.println("Encontradas " + encuestas.size() + " encuestas:");
                 for (ClientEncuestaDto encuesta : encuestas) {
                     System.out.println("Id: " + encuesta.getEncuestaId() +
                             ", Pregunta: " + encuesta.getPregunta() +
                             ", Fin: " + encuesta.getFechaFinalizacion() +
                             ", Cancelada: " + encuesta.isCancelado() +
-                            ", Respuestas Totales: " + (encuesta.getRespuestasPositivas() + encuesta.getRespuestasNegativas()) +
+                            ", Respuestas Totales: " + (encuesta.getRespuestasTotales()) +
                             ", Respuestas Afirmativas: " + encuesta.getRespuestasPositivas());
                 }
             } catch (Exception e) {

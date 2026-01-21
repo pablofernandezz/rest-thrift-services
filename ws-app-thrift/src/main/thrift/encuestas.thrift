@@ -8,7 +8,7 @@ struct ThriftEncuestaDto {
     5: bool cancelado;
     6: i32 respuestasPositivas;
     7: i32 respuestasNegativas;
-    8: i32 respuestasTotales; // AÑADIDO (Corrección it-2: cálculo en servidor, no en UI)
+    // 8: i32 respuestasTotales; // eliminado
 }
 
 struct ThriftRespuestaDto {
@@ -59,14 +59,14 @@ exception ThriftEncuestaYaExpiradaException {
 
 service ThriftAppService {
 
-    // [FUNC-1] Crear Encuesta
+    // [TT-1][FUNC-1] Crear Encuesta
     i64 addEncuesta(1: ThriftEncuestaDto encuestaDto)
         throws (1: ThriftInputValidationException e, 2: ThriftFechaFinInvalidaException ee);
 
-    // [FUNC-2] Buscar Encuestas
-        list<ThriftEncuestaDto> findEncuestas(1: string palabraClave, 2: bool soloFuturas);
+    // [TT-1][FUNC-2] Buscar Encuestas, eliminado parametro solo futuras
+    list<ThriftEncuestaDto> findEncuestas(1: string palabraClave);
 
-// [TT-2] Func-3: Buscar Encuesta por ID
+    // [TT-2] Func-3: Buscar Encuesta por ID
     ThriftEncuestaDto findEncuesta(1: i64 encuestaId)
         throws (1: ThriftInstanceNotFoundException e);
 

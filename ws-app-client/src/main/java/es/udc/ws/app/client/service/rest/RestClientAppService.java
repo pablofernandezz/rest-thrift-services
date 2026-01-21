@@ -109,9 +109,9 @@ public class RestClientAppService implements ClientAppService {
     }
 
     @Override
-    public List<ClientEncuestaDto> findEncuestas(String palabraClave, boolean soloFuturas) {
+    public List<ClientEncuestaDto> findEncuestas(String palabraClave) {
         try {
-            String url = getEndpointAddress() + "encuestas?soloFuturas=" + soloFuturas;
+            String url = getEndpointAddress();
             if (palabraClave != null && !palabraClave.isBlank()) {
                 url += "&palabraClave=" + URLEncoder.encode(palabraClave, StandardCharsets.UTF_8);
             }
