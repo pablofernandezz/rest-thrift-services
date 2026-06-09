@@ -1,98 +1,67 @@
-# ws-app
+# Distributed Services API (REST & Thrift) 🌐
 
-## Installing the development environment
+> A client-server architecture built in Java demonstrating the implementation and comparison of RESTful APIs and RPC-based communication using Apache Thrift.
 
-- [Instructions for Unix-like operating systems (spanish)] (https://github.com/udc-fic-isd/isd-entorno/blob/main/LEEME_UNIX.md).
-- [Instructions for Windows (spanish)] (https://github.com/udc-fic-isd/isd-entorno/blob/main/LEEME_WINDOWS.md).
+## 📖 About The Project
 
-## Initializing the database and building the project
+This repository explores distributed systems and service-oriented architectures. Developed as an academic project for the Computer Engineering degree, it provides a functional implementation of two different communication paradigms: a standard HTTP-based REST API and an efficient Remote Procedure Call (RPC) system using Apache Thrift.
 
-	mvn sql:execute install
+The project highlights the differences in data serialization, communication efficiency, and architectural design when connecting decoupled client and server applications.
 
-## Running the project
+## ✨ Key Features
 
-It requires the database server to be running.
+* **RESTful API Implementation:** Design and deployment of standard HTTP endpoints (GET, POST, PUT, DELETE) for stateless resource management and JSON data exchange.
+* **Apache Thrift RPC:** Definition of `.thrift` IDL (Interface Definition Language) files to generate cross-language data structures and implement high-performance binary communication.
+* **Client-Server Architecture:** Fully decoupled design allowing the client and server components to operate, scale, and be tested independently.
+* **Build Automation:** Strict dependency management and project lifecycle execution using Apache Maven.
 
-### Running the service with Maven/Jetty
+## 🛠️ Tech Stack
 
-	cd ws-app-service
-	mvn jetty:run
+* **Language:** Java
+* **Build Tool:** Apache Maven
+* **Protocols & Frameworks:** REST, Apache Thrift, JSON
 
-### Running the service with Tomcat
+## 🚀 Getting Started
 
-- Copy the `.war` file (`ws-app-service/target/ws-app-service.war`)
-  to Tomcat's `webapps` directory.
+To get a local copy up and running and test the distributed services, follow these steps.
 
-- Start Tomcat:
+### Prerequisites
 
-      cd <TOMCAT_HOME>/bin
-      startup.sh
+* Java Development Kit (JDK) 11 or higher
+* [Apache Maven](https://maven.apache.org/install.html)
+* [Apache Thrift Compiler](https://thrift.apache.org/docs/install/) (if you plan to recompile the `.thrift` files)
 
-- Shutdown Tomcat:
+### Installation & Compilation
 
-      shutdown.sh
+1. Clone the repository:
+```bash
+git clone https://github.com/pablofernandezz/rest-thrift-services.git
+```
+2. Navigate to the project directory:
+```bash
+cd rest-thrift-services
+```
+3. Use Maven to clean, compile, and install dependencies:
+```bash
+mvn clean install
+```
 
-### Running the client application
+## 💻 Usage
+The project is divided into server and client modules. You will need to run the server first, and then execute client requests against it.
 
-Configure `ws-app-client/src/main/resources/ConfigurationParameters.properties`
-to specify the client implementation (REST or Thrift) to be used and
-the port number of the web server in the `endpointAddress` property
-(9090 for Jetty, 8080 for Tomcat)
+### Running the Server
+Start the distributed server (REST/Thrift) by executing the main server class:
+```bash
+mvn exec:java -Dexec.mainClass="com.yourpackage.ServerMain"
+```
+### Running the Client
+Open a new terminal window and execute the client application to interact with the server:
+```bash
+mvn exec:java -Dexec.mainClass="com.yourpackage.ClientMain"
+(Note: Adjust the exec.mainClass paths to match your actual package structure).
+```
 
-	cd ws-app-client
-
-- Execute the client 
-
-      mvn exec:java -Dexec.mainClass="..." -Dexec.args="..."
-
-# Corrección en Mensaje de Commit
-
-Se ha identificado un error en el formato del mensaje de un commit reciente. Este documento sirve para registrar el problema y la solución correcta.
-
-## Detalle del Error
-
-* **ID del Commit:** 1a398a7d88b2f196d92edccdad3c2a8ef3dec180
-* **Mensaje Incorrecto:** [FUNC] Corrección AppServiceTest y FechaDeRespuestaExpiradaException.
-* **Problema:** El prefijo del mensaje ([FUNC]) es incorrecto y no sigue el estándar establecido.
-
-## Formato Correcto
-
-El formato requerido para los mensajes de commit en este proyecto es:
-
-[FUNC-X] Descripción breve del cambio
-
-**Cómo debería haber sido el mensaje:**
-
-[FUNC-1] Corrección AppServiceTest y FechaDeRespuestaExpiradaException.
-
-## Detalle del Error 2
-
-* **ID del Commit:** 8e314150fd81225a6a7f76c25b5ace829b49d1ea
-* **Mensaje Incorrecto:** [F4] Corrección creación RespuestasServlet y funcionalidad Responder
-* **Problema:** El prefijo del mensaje ([F4]) es incorrecto y no sigue el estándar establecido.
-
-## Formato Correcto 2
-
-El formato requerido para los mensajes de commit en este proyecto es:
-
-[FUNC-X] Descripción breve del cambio
-
-**Cómo debería haber sido el mensaje:**
-
-[FUNC-4] Corrección creación RespuestasServlet y funcionalidad Responder
-
-## Detalle del Error 3
-
-* **ID del Commit:** 5fe883659c53d33f6930d0ba8c1f2afff65943c1
-* **Mensaje Incorrecto:** Merge branch 'master' of github.com:GEI-ISD-614G010232526/isd-005
-* **Problema:** El mensaje es incorrecto y no sigue el estándar establecido.
-
-## Formato Correcto 3
-
-El formato requerido para los mensajes de commit en este proyecto es:
-
-[VARIOS] Descripción breve del cambio
-
-**Cómo debería haber sido el mensaje:**
-
-[VARIOS] Fusión de cambios de la rama master
+## 👨‍💻 Author
+Pablo Fernández Martí
+LinkedIn: www.linkedin.com/in/pablo-fernandez-marti-526320415
+GitHub: @pablofernandezz
